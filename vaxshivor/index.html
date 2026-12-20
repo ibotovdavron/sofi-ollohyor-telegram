@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070b14">
+  <meta name="theme-color" content="#f2f3f5">
   <meta name="description" content="Vaxshivor qishlog‘i portali: do‘kon, ustalar, taksi, e’lonlar va ish o‘rinlari.">
   <title>Vaxshivor — Qishloq portali</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -811,6 +811,218 @@
     .other-app .ico-lg img { width: 100%; height: 100%; display: block; }
 
     footer { text-align: center; margin: 30px 0 10px; font-size: 13px; color: #8291a8; }
+
+    /* =================================================================
+       SODDA YORUG' MAVZU (Uzum / Yandex Go / yangiliklar saytlari uslubi)
+       ================================================================= */
+    :root {
+      color-scheme: light;
+      --bg: #f2f3f5; --card: #ffffff; --card2: #f3f4f6; --border: #e6e8ec;
+      --text: #15171c; --muted: #6b7280; --blue: #2563eb; --green: #16a34a; --amber: #b45309;
+      --uzum: #7000ff; --yandex: #ffd400; --news: #bb1919;
+      --shadow: 0 1px 2px rgba(16,24,40,.05), 0 2px 10px rgba(16,24,40,.06);
+    }
+    body { background: var(--bg) !important; color: var(--text); font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, Inter, Arial, sans-serif; }
+    p { color: var(--muted); }
+    a { color: var(--blue); }
+    .card, .notice, details.acc { background: var(--card) !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow); color: var(--text); }
+    .notice { box-shadow: none; background: #f8f9fb !important; color: var(--muted); }
+    .notice.demo { background: #fffbeb !important; border: 1px dashed #f59e0b !important; color: #92400e; }
+    button, .btn { background: #f3f4f6; color: var(--text); border: 1px solid transparent; font-weight: 600; }
+    button:hover, .btn:hover { filter: brightness(.97); }
+    .primary { background: var(--accent, #2563eb) !important; color: #fff !important; border-color: transparent !important; }
+    .success { background: #16a34a !important; color: #fff !important; border-color: transparent !important; }
+    .danger { background: #fee2e2 !important; color: #b91c1c !important; border-color: transparent !important; }
+    input, select, textarea { background: #fff; color: var(--text); border: 1px solid #d9dce2; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent, #2563eb) 35%, transparent); border-color: var(--accent, #2563eb); }
+    label { color: #4b5563; }
+    .tag { background: #f1f2f4; color: #374151; }
+    .status-ok { background: #dcfce7 !important; color: #166534 !important; }
+    .status-pending { background: #fef3c7 !important; color: #92400e !important; }
+    .price { color: var(--green); }
+    .time { color: #8a8f98; }
+    .thumb { background: #f1f2f4; color: #9aa1ab; }
+    .chip { background: #fff; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+    .chip.active { background: var(--text); border-color: var(--text); color: #fff; }
+    .meta .tag { font-size: 12px; }
+
+    /* Sarlavhalar: yangiliklar saytlaridagidek qizil chiziq */
+    .sec-head h2 { display: flex; align-items: center; gap: 8px; font-size: 19px; }
+    .sec-head h2::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--accent, var(--news)); }
+    .sec-head a { color: var(--accent, var(--blue)); font-weight: 600; }
+
+    /* Yuqori qism va menyular */
+    header#bigHeader { margin-bottom: 8px; }
+    .logo { box-shadow: none; width: 48px; height: 48px; border-radius: 14px; }
+    h1 { font-size: 22px; }
+    header .subtitle { font-size: 13px; }
+    .account-btn { background: #fff !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow); }
+    .appbar { background: rgba(255,255,255,.92) !important; border-bottom: 1px solid var(--border) !important; color: var(--text); }
+    .appbar .round { background: #f3f4f6 !important; border-color: transparent !important; color: var(--text); }
+    .appbar .titles span { color: var(--muted); }
+    .tabbar { background: rgba(255,255,255,.96) !important; border-top: 1px solid var(--border) !important; box-shadow: 0 -4px 16px rgba(16,24,40,.05); }
+    .tabbar button { color: #8a8f98; background: none; font-weight: 600; }
+    .tabbar button.active { color: var(--text) !important; }
+    .tabbar button.active::before { background: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
+    .fab.primary { box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent) 70%, transparent) !important; }
+    body { background-image: none !important; }
+
+    /* ---------- Bosh sahifa ---------- */
+    .home-hi { margin: 6px 2px 14px; }
+    .home-hi .date { margin: 0; font-size: 13px; color: var(--muted); text-transform: capitalize; }
+    .home-hi h2 { margin: 2px 0 0; font-size: 27px; letter-spacing: -.3px; }
+    .home-search input { background: #fff !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow); }
+    .svc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0 10px; }
+    .svc {
+      position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      min-height: 92px; padding: 12px 6px; border-radius: 20px; border: 0; background: var(--t, #fff); color: var(--text);
+      box-shadow: var(--shadow); text-align: center; font-weight: 700; font-size: 14px; transition: transform .15s ease;
+    }
+    .svc:active { transform: scale(.96); }
+    .svc .emo { font-size: 34px; line-height: 1; }
+    .svc.big { grid-column: span 2; min-height: 118px; align-items: flex-start; justify-content: space-between; text-align: left; padding: 14px 14px 12px; }
+    .svc.big b { font-size: 21px; letter-spacing: -.2px; }
+    .svc.big small { display: block; font-size: 13px; font-weight: 500; opacity: .8; margin-top: 2px; }
+    .svc.big .emo { position: absolute; right: 8px; bottom: 6px; font-size: 54px; }
+    .svc.taxi { background: var(--yandex); color: #111; }
+    .svc.shop { background: var(--uzum); color: #fff; }
+    .add-big { display: block; width: 100%; margin: 4px 0 6px; padding: 15px; border-radius: 18px; border: 2px dashed #c9cdd4; background: #fff; text-align: center; font-size: 16px; font-weight: 700; color: var(--text); }
+    .stories .story { background: #fff !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow); color: var(--text); }
+    .stories .story small { color: var(--muted); }
+    .sos a { background: #fff !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow); color: var(--text); }
+    .sos b { color: var(--c) !important; }
+    .row-link { background: #fff !important; border: 1px solid var(--border) !important; box-shadow: var(--shadow); color: var(--text); }
+    .install-card { background: #fff !important; border: 1px solid var(--border) !important; }
+    .install-card .close { color: var(--muted); }
+
+    /* ---------- Yangiliklar uslubidagi ro'yxat (e'lonlar, ish, ustalar, taksi qatnovlari) ---------- */
+    .news-list { background: #fff; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); margin-top: 8px; }
+    .news { display: flex; gap: 12px; padding: 14px; border-top: 1px solid #eef0f3; cursor: pointer; animation: fadeUp .35s ease both; }
+    .news:first-child { border-top: 0; }
+    .news:active { background: #f8f9fb; }
+    .news .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .news .kicker { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--k, var(--news)); }
+    .news h3 { margin: 3px 0 4px; font-size: 16px; line-height: 1.3; color: var(--text); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .news p { margin: 0 0 6px; font-size: 14px; line-height: 1.4; color: #4b5563; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .news .nmeta { margin-top: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #8a8f98; }
+    .news .nmeta { flex-wrap: nowrap; }
+    .news .nmeta .when { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .news .ncost { color: var(--green); font-weight: 800; font-size: 15px; margin: 0 0 6px; }
+    .news.lead .ncost { font-size: 18px; }
+    .sheet-head { position: relative; height: 56px; display: flex; align-items: center; padding: 0 60px 0 16px; border-bottom: 1px solid #eef0f3; }
+    .sheet-head .kicker { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--k); }
+    .news .nmeta .rate { color: #b45309; font-weight: 700; }
+    .news .nimg { width: 104px; height: 78px; flex-shrink: 0; border-radius: 10px; overflow: hidden; display: grid; place-items: center; font-size: 36px; background: var(--kt, #f1f2f4); }
+    .news .nimg img { width: 100%; height: 100%; object-fit: cover; }
+    .news .ncall { width: 38px; height: 38px; padding: 0; margin-left: auto; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: #16a34a !important; color: #fff !important; text-decoration: none; flex-shrink: 0; }
+    .news.lead { flex-direction: column; gap: 0; padding: 0; }
+    .news.lead .nimg { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; font-size: 72px; }
+    .news.lead .txt { padding: 12px 14px 14px; }
+    .news.lead h3 { font-size: 21px; line-height: 1.25; -webkit-line-clamp: 3; }
+    .news.lead p { -webkit-line-clamp: 3; font-size: 15px; }
+    .empty .ico { background: #f3f4f6 !important; border-color: var(--border) !important; color: var(--muted) !important; }
+    .empty .btn { background: var(--accent) !important; }
+
+    /* ---------- Do'kon: Uzum uslubi ---------- */
+    body.shop-page { --accent: var(--uzum); }
+    .pcard { background: #fff !important; border: 0 !important; border-radius: 16px !important; box-shadow: var(--shadow); }
+    .pcard:hover { border-color: transparent !important; box-shadow: 0 6px 20px rgba(16,24,40,.12) !important; }
+    .pimg { background: #f4f4f6 !important; color: #c0c4cc !important; border-radius: 16px 16px 12px 12px; }
+    .pbody { padding: 9px 10px 10px !important; }
+    .pprice strong { font-size: 17px !important; color: #111 !important; font-weight: 800; }
+    .pprice .off { background: #ff2e63; color: #fff !important; border-radius: 6px; padding: 1px 6px; font-size: 12px !important; }
+    .pold { color: #9aa1ab !important; }
+    .ptitle { color: #1f2937 !important; font-weight: 500; }
+    .pseller { color: #8a8f98 !important; }
+    .pbuy { background: var(--uzum) !important; color: #fff !important; border-radius: 12px !important; font-weight: 700 !important; }
+    .pbadge { background: var(--uzum) !important; }
+    .pbadge.sale { background: #ff2e63 !important; }
+    .pbadge.new { background: #10b981 !important; }
+    .pfav { background: rgba(255,255,255,.9) !important; color: #9aa1ab !important; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .pfav.on { color: #ff2e63 !important; }
+    .icon-btn { background: #fff !important; border: 1px solid var(--border) !important; color: var(--muted); }
+    .icon-btn.on { color: #ff2e63 !important; border-color: #ff2e63 !important; background: #fff1f4 !important; }
+    .shop-tools select { background: #fff; }
+    body.shop-page .chip.active { background: var(--uzum); border-color: var(--uzum); }
+    .prate b { color: var(--text) !important; }
+
+    /* Tafsilot oynasi (pastdan chiqadigan) */
+    .sheet-wrap { background: rgba(15, 18, 25, .45) !important; }
+    .sheet { background: #fff !important; border-color: var(--border) !important; color: var(--text); }
+    .sheet .pimg img { background: #f4f4f6 !important; }
+    .sheet-close { background: rgba(255,255,255,.92) !important; color: #111 !important; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+    .rform { background: #f8f9fb !important; border-color: var(--border) !important; }
+    .review { border-top-color: #eef0f3 !important; }
+    .starpick button { color: #d1d5db; background: none; }
+    .star-off { color: #d1d5db !important; }
+    .reviews { border-top-color: #eef0f3 !important; }
+
+    /* ---------- Taksi: Yandex Go uslubi ---------- */
+    body.taxi-page { --accent: #111; }
+    body.taxi-page .appbar .badge { color: #111; }
+    .ride-sheet { background: #fff !important; border: 0 !important; box-shadow: 0 -6px 24px rgba(16,24,40,.12) !important; color: var(--text); }
+    .ride-sheet .grab { background: #d1d5db !important; }
+    .ride-row { border-bottom-color: #eef0f3 !important; color: var(--text); background: none !important; }
+    .ride-row .dot { border-color: #111 !important; }
+    .ride-row .dot.to { border-color: #ff3b30 !important; }
+    .ride-row input { color: var(--text) !important; }
+    .ride-row .pick { background: #f3f4f6 !important; color: var(--text) !important; }
+    .opt { background: #f3f4f6 !important; border: 0 !important; }
+    .stepper button { background: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .tariff { color: var(--text); }
+    .tariff small { color: var(--muted) !important; }
+    .ride-cta { background: var(--yandex) !important; color: #111 !important; box-shadow: none !important; font-weight: 800 !important; }
+    .ride-cta:disabled { background: #eceef1 !important; color: #9aa1ab !important; }
+    .ride-cta.red { background: #f3f4f6 !important; color: #d92d20 !important; }
+    .ride-pin .head { background: var(--yandex) !important; color: #111 !important; border-color: #111 !important; }
+    .ride-pin.to .head { background: #ff3b30 !important; color: #fff !important; border-color: #fff !important; }
+    .ride-pin .stem { background: #111 !important; }
+    .ride-pin .bubble { background: #111 !important; color: #fff !important; border: 0 !important; }
+    .ride-chip { background: #111 !important; }
+    .ride-fab { background: #fff !important; color: #111 !important; border: 0 !important; box-shadow: 0 2px 10px rgba(0,0,0,.18) !important; }
+    .ride-info .tag { background: #f3f4f6 !important; color: #374151 !important; }
+    .ride-state h3 { color: var(--text); }
+    .ride-state .spinner { border-color: #f1f2f4 !important; border-top-color: #111 !important; }
+    .ride-driver { background: #f8f9fb !important; border-color: var(--border) !important; color: var(--text); }
+    .ride-driver .plate { background: #fff !important; border: 1.5px solid #111; color: #111 !important; }
+    .order-route { color: var(--text); }
+    .order-route .to { color: #d92d20 !important; }
+    .mini-acc { background: #fff !important; border-color: var(--border) !important; box-shadow: var(--shadow); }
+    .mini-acc summary { color: var(--text) !important; }
+    .driver-panel { background: #fffbe6 !important; border-color: #f5d000 !important; }
+    .driver-panel.on { background: #ecfdf3 !important; border-color: #16a34a !important; }
+    .order-card { background: #fff !important; border-color: #f5d000 !important; }
+    .order-card.active { background: #ecfdf3 !important; border-color: #16a34a !important; }
+    .order-pop { background: #fff !important; border-color: var(--yandex) !important; }
+    .order-pop .price { color: #111 !important; }
+    .order-pop .bar { background: #f1f2f4 !important; }
+    .order-pop .bar i { background: #111 !important; }
+    .taxi-map { background: #e9ecef !important; color: var(--muted); }
+    .live-badge { color: #16a34a !important; }
+    .taxi-map .leaflet-control-layers { background: #fff !important; color: var(--text) !important; }
+    .taxi-map .leaflet-control-layers label { color: var(--text) !important; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #fff !important; color: var(--text) !important; border-color: var(--border) !important; }
+    .leaflet-tooltip.village-label { background: #fff !important; color: #111 !important; border-color: #16a34a !important; }
+
+    /* ---------- Boshqa sahifalar ---------- */
+    .hero, .home-hero, .app-hero, .about-hero { background: #fff !important; border: 1px solid var(--border) !important; animation: none !important; color: var(--text); }
+    .hero::before { display: none; }
+    .fact { background: #f6f7f9 !important; color: var(--text); }
+    .fact span { color: var(--muted) !important; }
+    details.acc summary { color: var(--text) !important; }
+    .timeline { border-left-color: #e5e7eb !important; }
+    .timeline strong { color: var(--text) !important; }
+    .other-app { background: #fff !important; border-color: var(--border) !important; }
+    .feat b { color: var(--text) !important; }
+    .person .ava { border-color: #fff !important; }
+    .role { background: #fff !important; border: 1px solid var(--border) !important; color: var(--text); }
+    .role.on { background: #f5f3ff !important; }
+    .steps span { background: #e5e7eb !important; }
+    .profile h3 { color: var(--text); }
+    .google-btn { border: 1px solid #dadce0 !important; background: #fff !important; color: #1f1f1f !important; }
+    .about-banner { background: #fff !important; border: 1px solid var(--border) !important; color: var(--text); }
+    .offline-bar { background: #fef3c7; color: #92400e; }
+    footer, footer a { color: #9aa1ab !important; }
   </style>
 </head>
 
@@ -897,24 +1109,18 @@
     <div class="logo"><img src="icons/icon-192.png" alt="Vaxshivor logosi" width="60" height="60"></div>
     <div>
       <h1>Vaxshivor</h1>
-      <p class="subtitle">Qishloq portali · Hammasi bir joyda</p>
+      <p class="subtitle">Qishloq portali</p>
     </div>
     <button id="accountBtn" class="account-btn" type="button" onclick="event.stopPropagation(); go('account')">👤 Kirish</button>
   </header>
 
   <!-- 1. BOSH SAHIFA -->
   <section id="home" data-page>
-    <div class="card hero home-hero">
+    <div class="home-hi">
       <p class="date" id="homeDate"></p>
       <h2 id="homeGreeting">Assalomu alaykum!</h2>
-      <p>Vaxshivor qishlog‘ining do‘koni, ustalari, taksisi, e’lonlari va ish o‘rinlari — bir joyda.</p>
-      <span class="loc">📍 Surxondaryo viloyati · Oltinsoy tumani</span>
-      <div class="stats">
-        <div class="stat" onclick="go('ad')"><strong id="statTotal">—</strong><span>e’lon</span></div>
-        <div class="stat" onclick="go('master')"><strong id="statMasters">—</strong><span>usta</span></div>
-        <div class="stat" onclick="go('job')"><strong id="statJobs">—</strong><span>ish o‘rni</span></div>
-      </div>
     </div>
+    <div class="hidden" aria-hidden="true"><span id="statTotal"></span><span id="statMasters"></span><span id="statJobs"></span></div>
 
     <div class="home-search">
       <svg class="i"><use href="#i-search"/></svg>
@@ -932,26 +1138,17 @@
     </div>
 
     <div id="homeMain">
-      <div class="sec-head"><h2>Xizmatlar</h2></div>
-    <nav class="tiles">
-      <button onclick="go('shop')" style="--c:#22c55e;--c2:#15803d"><span class="ico"><svg class="i"><use href="#i-shop"/></svg></span><span class="arrow">→</span>Do‘kon<small>Mahsulot va narxlar</small></button>
-      <button onclick="go('master')" style="--c:#f59e0b;--c2:#b45309"><span class="ico"><svg class="i"><use href="#i-master"/></svg></span><span class="arrow">→</span>Ustalar<small>Elektrik, santexnik...</small></button>
-      <button onclick="go('taxi')" style="--c:#facc15;--c2:#ca8a04"><span class="ico"><svg class="i"><use href="#i-taxi"/></svg></span><span class="arrow">→</span>Taksi<small>Qatnovlar va haydovchilar</small></button>
-      <button onclick="go('ad')" style="--c:#f43f5e;--c2:#be123c"><span class="ico"><svg class="i"><use href="#i-ad"/></svg></span><span class="arrow">→</span>E’lonlar<small>Sotish, ijara, xabarlar</small></button>
-      <button onclick="go('job')" style="--c:#8b5cf6;--c2:#6d28d9"><span class="ico"><svg class="i"><use href="#i-job"/></svg></span><span class="arrow">→</span>Ish o‘rinlari<small>Ish beruvchi va izlovchi</small></button>
-      <button onclick="go('add')" style="--c:#3b82f6;--c2:#1d4ed8"><span class="ico"><svg class="i"><use href="#i-plus"/></svg></span><span class="arrow">→</span>E’lon qo‘shish<small>Bepul joylang</small></button>
-    </nav>
+      <div class="svc-grid">
+        <button class="svc big taxi" onclick="go('taxi')"><span><b>Taksi</b><small>Qayerga boramiz?</small></span><span class="emo">🚕</span></button>
+        <button class="svc big shop" onclick="go('shop')"><span><b>Do‘kon</b><small>Mahsulot va narxlar</small></span><span class="emo">🛍️</span></button>
+        <button class="svc" style="--t:#fff4e8" onclick="go('master')"><span class="emo">🔧</span>Ustalar</button>
+        <button class="svc" style="--t:#ffecee" onclick="go('ad')"><span class="emo">📰</span>E’lonlar</button>
+        <button class="svc" style="--t:#f1ecff" onclick="go('job')"><span class="emo">💼</span>Ish</button>
+        <button class="svc" style="--t:#e7f8f3" onclick="go('about')"><span class="emo">🏔️</span>Qishloq</button>
+      </div>
+      <button class="add-big" onclick="go('add')">➕ E’lon berish — bepul</button>
 
       <div class="sec-head"><h2>Qishloq haqida</h2><a href="#about">Batafsil →</a></div>
-      <div class="card village">
-        <div class="facts">
-          <div class="fact"><span>Viloyat</span><strong>Surxondaryo</strong></div>
-          <div class="fact"><span>Tuman</span><strong>Oltinsoy</strong></div>
-          <div class="fact"><span>Joylashuvi</span><strong>Hisor tog‘ etaklari</strong></div>
-          <div class="fact"><span>Ziyoratgoh</span><strong>So‘fi Olloyor maqbarasi</strong></div>
-        </div>
-        <p>Vaxshivor — tog‘ etagidagi qadimiy qishloq. Toza havosi, buloqlari va bog‘lari bilan tanilgan; buyuk shoir So‘fi Olloyor shu yerda dafn etilgan.</p>
-      </div>
       <div class="stories">
         <button class="story" style="--c:#3b82f6;--c2:#1d4ed8" onclick="openAbout(0)">
           <span class="ico"><svg class="i"><use href="#i-book"/></svg></span><strong>Qishloq tarixi</strong>
@@ -968,7 +1165,7 @@
       </div>
     </div>
 
-    <div class="sec-head"><h2 id="latestTitle">So‘nggi e’lonlar</h2></div>
+    <div class="sec-head"><h2 id="latestTitle">Yangiliklar va e’lonlar</h2><a href="#ad">Hammasi →</a></div>
     <div id="latestList"></div>
 
     <div id="homeExtra">
@@ -1540,6 +1737,52 @@
     return (cache = rows);
   }
 
+  // Yangiliklar saytlaridagidek ro‘yxat: qizil bo‘lim nomi, qalin sarlavha, o‘ngda rasm.
+  const NEWS_STYLE = {
+    ad:     { k: "#bb1919", t: "#ffecee", e: "📢" },
+    job:    { k: "#6d28d9", t: "#f1ecff", e: "💼" },
+    master: { k: "#c2410c", t: "#fff4e8", e: "🔧" },
+    taxi:   { k: "#111111", t: "#fff7cc", e: "🚕" },
+    shop:   { k: "#7000ff", t: "#f3ecff", e: "🛍️" }
+  };
+
+  function newsCard(item, { lead = false } = {}) {
+    const st = NEWS_STYLE[item.kind] || NEWS_STYLE.ad;
+    const extra = item.extra || {};
+    const img = el("div", { class: "nimg" });
+    if (item.photo_url) {
+      const pic = el("img", { src: item.photo_url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+      pic.onerror = () => { img.replaceChildren(st.e); };
+      img.append(pic);
+    } else img.append(st.e);
+
+    const r = typeof ratingOf === "function" ? ratingOf(item) : null;
+    const phone = cleanPhone(item.phone);
+    const sub = extra.salary || (extra.experience ? `${extra.experience} yil tajriba` : "") || extra.location || extra.departure || "";
+    const cost = extra.price ? money(extra.price) : extra.salary || "";
+    const meta = el("div", { class: "nmeta" },
+      r ? el("span", { class: "rate" }, `★ ${r.avg.toFixed(1)}`) : null,
+      el("span", { class: "when" }, [timeAgo(item.created_at), item.contact_name].filter(Boolean).join(" · ")),
+      phone ? el("a", { class: "ncall", href: `tel:${phone}`, "aria-label": "Qo‘ng‘iroq", onclick: e => e.stopPropagation() }, "📞") : null);
+
+    return el("article", {
+      class: "news" + (lead ? " lead" : ""), style: `--k:${st.k};--kt:${st.t}`,
+      onclick: () => openProduct(item)
+    },
+      lead ? img : null,
+      el("div", { class: "txt" },
+        el("span", { class: "kicker" }, item.category || "E’lon"),
+        el("h3", {}, item.title),
+        item.description || sub ? el("p", {}, item.description || sub) : null,
+        cost ? el("div", { class: "ncost" }, cost) : null,
+        meta),
+      lead ? null : img);
+  }
+
+  function newsList(items) {
+    return el("div", { class: "news-list" }, ...items.map((it, i) => newsCard(it, { lead: i === 0 && !!(it.photo_url || items.length > 2) })));
+  }
+
   function itemCard(item, { admin = false, own = false } = {}) {
     const kind = KINDS[item.kind] || { icon: "📌" };
     const extra = item.extra || {};
@@ -1662,7 +1905,7 @@
   function renderGreeting() {
     const hour = new Date().getHours();
     const hello = hour < 5 ? "Xayrli tun" : hour < 11 ? "Xayrli tong" : hour < 17 ? "Xayrli kun" : hour < 22 ? "Xayrli kech" : "Xayrli tun";
-    const name = currentUser ? (profile?.full_name || userName(currentUser)).split(" ").pop() : "";
+    const name = currentUser ? (profile?.full_name || userName(currentUser)).split(" ")[0] : "";
     document.getElementById("homeGreeting").textContent = name && !name.includes("@") ? `${hello}, ${name}!` : `${hello}!`;
     const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
     const days = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
@@ -1691,7 +1934,7 @@
       ? items.filter(i => [i.title, i.description, i.category, i.contact_name, ...Object.values(i.extra || {})]
           .join(" ").toLowerCase().includes(q))
       : items.slice(0, 4);
-    document.getElementById("latestTitle").textContent = q ? `Topildi: ${found.length} ta` : "So‘nggi e’lonlar";
+    document.getElementById("latestTitle").textContent = q ? `Topildi: ${found.length} ta` : "Yangiliklar va e’lonlar";
 
     list.replaceChildren(demoNotice() || "");
     if (found.length === 0) {
@@ -1702,7 +1945,7 @@
         q ? null : el("a", { href: "#add", class: "btn" }, "➕ E’lon qo‘shish")));
       return;
     }
-    found.slice(0, 30).forEach(i => list.append(itemCard(i)));
+    list.append(newsList(found.slice(0, 30)));
   }
 
   let homeSearchTimer;
@@ -1733,6 +1976,7 @@
 
     const isShop = kind === "shop";
     document.body.classList.toggle("taxi-page", kind === "taxi");
+    document.body.classList.toggle("shop-page", kind === "shop");
     if (kind === "taxi") initTaxiLive(); else stopTaxiLive();
     document.getElementById("shopTools").classList.toggle("hidden", !isShop);
     document.getElementById("searchInput").placeholder = isShop ? "🔍 Mahsulotlarni qidirish" : "🔍 Qidirish...";
@@ -1767,7 +2011,8 @@
         favEmpty ? null : el("a", { href: "#add", class: "btn", onclick: () => { addPreset = kind; } }, "➕ E’lon qo‘shish")));
       return;
     }
-    items.forEach(i => out.append(isShop ? productCard(i) : itemCard(i)));
+    if (isShop) items.forEach(i => out.append(productCard(i)));
+    else out.append(newsList(items));
   }
 
   // ---------- Do‘kon vitrinasi ----------
@@ -2015,8 +2260,10 @@
     const extra = item.extra || {};
     const phone = cleanPhone(item.phone);
     const handle = tgHandle(item.telegram);
-    const image = productImage(item);
-    image.append(favButton(item));
+    const withPicture = !!item.photo_url || item.kind === "shop";
+    const image = withPicture ? productImage(item) : el("div", { class: "sheet-head", style: `--k:${(NEWS_STYLE[item.kind] || NEWS_STYLE.ad).k}` },
+      el("span", { class: "kicker" }, `${(NEWS_STYLE[item.kind] || NEWS_STYLE.ad).e} ${item.category || "E’lon"}`));
+    if (withPicture) image.append(favButton(item));
     const reviewsBox = el("div", { class: "reviews" });
 
     const sheet = el("div", { class: "sheet", onclick: event => event.stopPropagation() },
@@ -3509,10 +3756,10 @@
 
   const PAGE_META = {
     home:     { title: "Vaxshivor", sub: "", icon: "home", c: "#3b82f6", c2: "#1d4ed8" },
-    shop:     { title: "Do‘kon", sub: "Mahsulotlar va narxlar", icon: "shop", c: "#22c55e", c2: "#15803d" },
+    shop:     { title: "Do‘kon", sub: "Mahsulotlar va narxlar", icon: "shop", c: "#7000ff", c2: "#5b00d6" },
     master:   { title: "Ustalar", sub: "Bir qo‘ng‘iroq bilan chaqiring", icon: "master", c: "#f59e0b", c2: "#b45309" },
-    taxi:     { title: "Taksi", sub: "Qatnovlar va haydovchilar", icon: "taxi", c: "#eab308", c2: "#a16207" },
-    ad:       { title: "E’lonlar", sub: "Sotish, ijara va xabarlar", icon: "ad", c: "#f43f5e", c2: "#be123c" },
+    taxi:     { title: "Taksi", sub: "Qatnovlar va haydovchilar", icon: "taxi", c: "#ffd400", c2: "#e0b800" },
+    ad:       { title: "E’lonlar", sub: "Qishloq yangiliklari va e’lonlar", icon: "ad", c: "#bb1919", c2: "#8f1212" },
     job:      { title: "Ish o‘rinlari", sub: "Ish beruvchi va izlovchilar", icon: "job", c: "#8b5cf6", c2: "#6d28d9" },
     add:      { title: "E’lon qo‘shish", sub: "Tekshiruvdan so‘ng saytda chiqadi", icon: "plus", c: "#3b82f6", c2: "#1d4ed8" },
     account:  { title: "Mening hisobim", sub: "Profil va e’lonlarim", icon: "user", c: "#06b6d4", c2: "#0e7490" },
@@ -3568,7 +3815,7 @@
     document.getElementById("fab").classList.toggle("hidden", sectionId !== "list");
     window.scrollTo(0, 0);
 
-    if (!isKind) { stopTaxiLive(); document.body.classList.remove("taxi-page"); }
+    if (!isKind) { stopTaxiLive(); document.body.classList.remove("taxi-page", "shop-page"); }
     if (sectionId === "home") renderHome();
     if (isKind) renderList(page);
     if (sectionId === "add") {
