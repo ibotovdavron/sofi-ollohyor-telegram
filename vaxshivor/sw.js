@@ -1,5 +1,5 @@
 // Vaxshivor ilovasi: internet bo‘lmaganda ham sahifa ochilishi uchun.
-const CACHE = "vaxshivor-v28";
+const CACHE = "vaxshivor-v29";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/sufi-ollohyor.png", "./icons/author.jpg"];
 
 self.addEventListener("install", event => {
