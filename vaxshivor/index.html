@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3f6f5">
   <meta name="description" content="Vaxshivor qishlog‘i portali: do‘kon, ustalar, taksi, e’lonlar va ish o‘rinlari.">
@@ -498,7 +499,11 @@
       <input id="fTg" name="telegram" maxlength="40" placeholder="@username">
 
       <label for="fPhoto">Rasm (ixtiyoriy)</label>
-      <input id="fPhoto" name="photo" type="file" accept="image/*">
+      <div class="file-pick">
+        <input id="fPhoto" name="photo" type="file" accept="image/*" aria-describedby="fPhotoName">
+        <span class="file-btn" aria-hidden="true">Rasm tanlash</span>
+        <span id="fPhotoName" class="time">Rasm tanlanmagan</span>
+      </div>
       <img id="photoPreview" class="photo-preview hidden" alt="Tanlangan rasm">
 
       <div id="taxiOnlyNote" class="notice demo hidden">
@@ -813,13 +818,18 @@
 
   const money = v => Number(v).toLocaleString("ru-RU").replace(/,/g, " ") + " so‘m";
 
+  // Sana va vaqtni o‘zimiz yozamiz: telefonda o‘zbekcha bo‘lmasa, brauzer inglizcha ko‘rinishga o‘tib ketadi.
+  const two = n => String(n).padStart(2, "0");
+  const clock = d => [d.getHours(), d.getMinutes(), d.getSeconds()].map(two).join(":");
+
   function timeAgo(iso) {
     const s = (Date.now() - new Date(iso)) / 1000;
     if (s < 60) return "hozirgina";
     if (s < 3600) return `${Math.floor(s / 60)} daqiqa oldin`;
     if (s < 86400) return `${Math.floor(s / 3600)} soat oldin`;
     if (s < 86400 * 30) return `${Math.floor(s / 86400)} kun oldin`;
-    return new Date(iso).toLocaleDateString("uz-UZ");
+    const d = new Date(iso);
+    return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
   }
 
   const cleanPhone = p => String(p || "").replace(/[^\d+]/g, "");
@@ -894,6 +904,60 @@
 
   // Qisqa xabar (toast): ekranni to‘xtatib qo‘ymaydi, ekran o‘quvchi dastur ham o‘qiydi.
   let toastTimer;
+  // Brauzerning confirm()/prompt() oynasi tugmalari telefon tilida chiqadi ("OK / Cancel"), shuning uchun o‘zimizniki.
+  // Javob: input bo‘lsa yozilgan matn, bo‘lmasa true; bekor qilinsa null.
+  function askUser(text, { ok = "Ha", cancel = "Bekor qilish", danger = false, input = false } = {}) {
+    return new Promise(resolve => {
+      const field = input ? el("input", { type: "text", autocomplete: "off", "aria-labelledby": "askText" }) : null;
+      const box = el("dialog", { class: "ask", "aria-labelledby": "askText" },
+        el("form", { method: "dialog" },
+          el("p", { id: "askText" }, text),
+          field,
+          el("div", { class: "actions" },
+            el("button", { type: "button", onclick: () => box.close() }, cancel),
+            el("button", { type: "submit", value: "ok", class: danger ? "danger" : "primary" }, ok))));
+      box.addEventListener("close", () => {
+        box.remove();
+        resolve(box.returnValue === "ok" ? (input ? field.value : true) : null);
+      });
+      box.addEventListener("click", event => { if (event.target === box) box.close(); });
+      document.body.append(box);
+      box.showModal();
+      if (!danger || input) (field || box.querySelector("[type=submit]")).focus();
+    });
+  }
+
+  // To‘ldirilmagan maydon xabari ham o‘zbekcha bo‘lsin: brauzernikini to‘xtatib, maydon ostiga o‘zimiz yozamiz.
+  function fieldProblem(input) {
+    const v = input.validity;
+    if (v.valueMissing) return input.tagName === "SELECT" ? "Ro‘yxatdan bittasini tanlang." : "Bu maydonni to‘ldiring.";
+    if (v.badInput) return "Faqat raqam yozing.";
+    if (v.typeMismatch) return input.type === "email" ? "Email manzilini to‘g‘ri yozing." : "To‘g‘ri yozilganini tekshiring.";
+    if (v.tooShort) return `Kamida ${input.minLength} ta belgi yozing.`;
+    if (v.tooLong) return `Ko‘pi bilan ${input.maxLength} ta belgi yozing.`;
+    if (v.rangeUnderflow) return `Eng kami: ${input.min}.`;
+    if (v.rangeOverflow) return `Eng ko‘pi: ${input.max}.`;
+    return "To‘g‘ri yozilganini tekshiring.";
+  }
+  function clearFieldError(input) {
+    const note = input.id && document.getElementById(input.id + "Error");
+    if (!note) return;
+    note.remove();
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+  document.addEventListener("invalid", event => {
+    const input = event.target;
+    event.preventDefault();
+    clearFieldError(input);
+    input.after(el("p", { id: input.id + "Error", class: "field-error", role: "alert" }, fieldProblem(input)));
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", input.id + "Error");
+    const first = [...(input.form?.elements || [input])].find(n => n.getAttribute("aria-invalid") === "true");
+    if (first === input) { input.focus({ preventScroll: true }); input.scrollIntoView({ block: "center" }); }
+  }, true);
+  for (const type of ["input", "change"]) document.addEventListener(type, event => clearFieldError(event.target), true);
+
   function toast(text) {
     const box = document.getElementById("toast");
     box.textContent = text;
@@ -1400,7 +1464,7 @@
           canDelete ? el("button", {
             type: "button", class: "del",
             onclick: async () => {
-              if (!confirm("Sharh o‘chirilsinmi?")) return;
+              if (!await askUser("Sharh o‘chirilsinmi?", { ok: "O‘chirish", danger: true })) return;
               const { error: delError } = await db.from("reviews").delete().eq("id", r.id);
               if (delError) { toast("O‘chirib bo‘lmadi."); return; }
               await afterReviewChange(item, box);
@@ -1425,10 +1489,10 @@
   try { blockedUsers = new Set(JSON.parse(localStorage.getItem("blockedUsers") || "[]")); } catch (e) {}
   const REPORT_REASONS = ["Firibgarlik yoki aldov", "Haqoratli yoki nomaqbul", "Spam yoki takroriy", "Noto‘g‘ri ma’lumot", "Taqiqlangan mahsulot", "Boshqa"];
 
-  function openReport(type, id, userId) {
+  async function openReport(type, id, userId) {
     const wrap = document.getElementById("reportPopup");
     if (!currentUser) {
-      if (confirm("Shikoyat yuborish uchun hisobingizga kiring. Kirish sahifasiga o‘tilsinmi?")) { closeSheet(); go("account"); }
+      if (await askUser("Shikoyat yuborish uchun hisobingizga kiring. Kirish sahifasiga o‘tilsinmi?", { ok: "Kirish" })) { closeSheet(); go("account"); }
       return;
     }
     let reason = null;
@@ -1478,8 +1542,8 @@
   document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
     const status = document.getElementById("deleteAccountStatus");
     if (!currentUser || !db) return;
-    if (!confirm("Hisobingiz va barcha ma’lumotlaringiz butunlay o‘chiriladi. Davom etasizmi?")) return;
-    const word = prompt("Tasdiqlash uchun «O‘CHIRISH» deb yozing:");
+    if (!await askUser("Hisobingiz va barcha ma’lumotlaringiz butunlay o‘chiriladi. Davom etasizmi?", { ok: "Davom etish", danger: true })) return;
+    const word = await askUser("Tasdiqlash uchun «O‘CHIRISH» deb yozing:", { ok: "Hisobni o‘chirish", danger: true, input: true });
     if (!word || word.trim().toUpperCase().replace(/[‘'`]/g, "") !== "OCHIRISH") { status.textContent = "Bekor qilindi."; return; }
     status.textContent = "O‘chirilmoqda...";
     if (sharing) await stopSharing();
@@ -1572,7 +1636,7 @@
     } catch (e) {}
     for (const name of ["Vaxshivor", "Вахшивар", "Vakhshivar", "Vaxshivar"]) {
       try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=uz&q=${encodeURIComponent(name)}`);
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=uz&accept-language=uz&q=${encodeURIComponent(name)}`);
         if (!res.ok) continue;
         // Faqat Surxondaryo hududiga tushgan natijani qabul qilamiz.
         const hit = (await res.json()).find(h => +h.lat > 37 && +h.lat < 39 && +h.lon > 66.5 && +h.lon < 68.5);
@@ -1633,6 +1697,7 @@
     const mapEl = document.getElementById("taxiMap");
     if (ok && !taxiMap) {
       mapEl.textContent = "";
+      Object.assign(L.Control.Zoom.prototype.options, { zoomInTitle: "Yaqinlashtirish", zoomOutTitle: "Uzoqlashtirish" });
       taxiMap = L.map(mapEl, { attributionControl: true }).setView(MAP_CENTER, 10);
       if (window.ResizeObserver) new ResizeObserver(() => taxiMap.invalidateSize({ animate: false })).observe(mapEl);
 // Sputnik tasviri (standart) va oddiy xarita — o‘ng yuqoridagi tugma bilan almashtiriladi.
@@ -1805,7 +1870,7 @@
       console.error("Joylashuv xatosi:", error.message);
       status.textContent = "Joylashuv yuborilmadi. Internetni tekshiring.";
     } else {
-      status.textContent = `Joylashuv yuborildi: ${new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+      status.textContent = `Joylashuv yuborildi: ${clock(new Date())}`;
       if (!document.getElementById("taxiLive").classList.contains("hidden")) refreshOnline();
     }
   }
@@ -2442,7 +2507,7 @@
   }
 
   async function cancelMyOrder() {
-    if (!myOrder || !confirm("Buyurtma bekor qilinsinmi?")) return;
+    if (!myOrder || !await askUser("Buyurtma bekor qilinsinmi?", { ok: "Ha, bekor qilish", cancel: "Yo‘q", danger: true }) || !myOrder) return;
     const { data, error } = await db.from("taxi_orders")
       .update({ status: "cancelled", cancelled_by: "passenger", updated_at: new Date().toISOString() })
       .eq("id", myOrder.id).select().maybeSingle();
@@ -2732,7 +2797,7 @@
           o.status === "accepted"
             ? el("button", { type: "button", class: "primary", onclick: () => driverUpdate(o, { status: "arrived" }) }, "Yetib keldim")
             : el("button", { type: "button", class: "primary", onclick: () => driverUpdate(o, { status: "done" }) }, "🏁 Safarni yakunlash"),
-          el("button", { type: "button", class: "danger", onclick: () => { if (confirm("Buyurtma bekor qilinsinmi?")) driverUpdate(o, { status: "cancelled", cancelled_by: "driver" }); } }, "Bekor qilish"))));
+          el("button", { type: "button", class: "danger", onclick: async () => { if (await askUser("Buyurtma bekor qilinsinmi?", { ok: "Ha, bekor qilish", cancel: "Yo‘q", danger: true })) driverUpdate(o, { status: "cancelled", cancelled_by: "driver" }); } }, "Bekor qilish"))));
       return;
     }
     pickupMarker?.remove(); pickupMarker = null;
@@ -2821,6 +2886,7 @@
   let previewUrl = null;
   function paintPreview() {
     const file = document.getElementById("fPhoto").files[0], img = document.getElementById("photoPreview");
+    document.getElementById("fPhotoName").textContent = file ? file.name : "Rasm tanlanmagan";
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = file && file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
     img.classList.toggle("hidden", !previewUrl);
@@ -3233,7 +3299,7 @@
   }
 
   async function deleteOwn({ id, photo_url }) {
-    if (!confirm("E’lon o‘chirilsinmi?")) return;
+    if (!await askUser("E’lon o‘chirilsinmi?", { ok: "O‘chirish", danger: true })) return;
     const { error } = await db.from("listings").delete().eq("id", id);
     if (error) { toast("O‘chirib bo‘lmadi. Internetni tekshiring."); return; }
     await removePhotos([photo_url]);
@@ -3292,7 +3358,7 @@
 
     const close = async (r, removeTarget) => {
       if (removeTarget) {
-        if (!confirm("Shikoyat qilingan narsa o‘chirilsinmi?")) return;
+        if (!await askUser("Shikoyat qilingan narsa o‘chirilsinmi?", { ok: "O‘chirish", danger: true })) return;
         const table = r.target_type === "listing" ? "listings" : "reviews";
         const del = await db.from(table).delete().eq("id", Number(r.target_id));
         if (del.error) { toast("O‘chirib bo‘lmadi."); return; }
@@ -3319,7 +3385,7 @@
   }
 
   async function moderate(id, action, photo) {
-    if (action === "delete" && !confirm("E’lon o‘chirilsinmi?")) return;
+    if (action === "delete" && !await askUser("E’lon o‘chirilsinmi?", { ok: "O‘chirish", danger: true })) return;
     const q = db.from("listings");
     const { error } = action === "approve"
       ? await q.update({ is_approved: true }).eq("id", id)
@@ -3393,6 +3459,7 @@
   }
   let lastHash = location.hash;
   window.addEventListener("popstate", () => {
+    document.querySelector("dialog[open]")?.close();
     if (location.hash === lastHash) {
       goingBack = false;
       ["reportPopup", "sheet", "botPanel"].filter(isOpen).forEach(id => DIALOGS[id]());
@@ -3402,7 +3469,7 @@
   const focusables = box => [...box.querySelectorAll("button, a[href], input, select, textarea")].filter(n => !n.disabled && n.offsetParent !== null);
   document.addEventListener("keydown", event => {
     const id = topDialog();
-    if (!id) return;
+    if (!id || document.querySelector("dialog[open]")) return;
     if (event.key === "Escape") { event.preventDefault(); dismissDialog(id); }
     if (event.key === "Tab") {
       const list = focusables(document.getElementById(id));
