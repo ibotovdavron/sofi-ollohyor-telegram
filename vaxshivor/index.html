@@ -2105,18 +2105,26 @@
   }
 
   // Telefon joylashuvi: tarmoq (tez, uy ichida ham) va GPS (aniq) birga so‘raladi. Ikkalasi ham topolmasa — xato.
-  function findPosition(onFound, onFail) {
-    let waiting = 2, precise = false, denied = false, found = false;
+  // Telefon ba’zan birinchi so‘rovga javob bermaydi, shuning uchun topilguncha bir necha marta so‘raymiz.
+  const LOCATE_TRIES = 3;
+  function findPosition(onFound, onFail, tries = LOCATE_TRIES) {
+    let waiting = 2, precise = false, denied = false, found = false, code = 0;
     const ask = high => navigator.geolocation.getCurrentPosition(
       pos => { waiting--; found = true; if (high) precise = true; if (high || !precise) onFound(pos); },
-      err => { waiting--; if (err.code === 1) denied = true; if (!waiting && !found) onFail(denied); },
-      high ? { enableHighAccuracy: true, timeout: 25000, maximumAge: 10000 } : { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }
+      err => {
+        waiting--; code = err.code; if (err.code === 1) denied = true;
+        if (waiting || found) return;
+        if (denied || tries <= 1) onFail(denied, code);
+        else setTimeout(() => findPosition(onFound, onFail, tries - 1), 700);
+      },
+      high ? { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 } : { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 }
     );
     ask(false); ask(true);
   }
 
   const LOCATION_DENIED = "Joylashuvga ruxsat berilmagan. Telefon sozlamalari → Ilovalar → Vaxshivor (yoki Chrome) → Ruxsatlar → Joylashuv’ni yoqing. Hozircha xaritani qo‘lda suring.";
   const LOCATION_FAILED = "Joylashuv topilmadi. Telefonda «Joylashuv» (GPS) yoqilganini tekshiring yoki xaritani qo‘lda suring.";
+  let locating = false;     // bir vaqtda bitta qidiruv
   let rideDrags = 0;        // foydalanuvchi xaritani o‘zi surgan bo‘lsa, kechikkan GPS uni qaytarib yubormaydi
 
   function locateMe(quiet) {
@@ -2124,10 +2132,13 @@
     const status = document.getElementById("rideStatus");
     if (!navigator.geolocation) { if (!quiet) toast("Bu qurilmada joylashuvni aniqlab bo‘lmaydi. Xaritani qo‘lda suring."); return; }
     const fab = document.getElementById("rideLocate"), drags = rideDrags;
+    if (!quiet || locating) status.textContent = "Joylashuvingiz aniqlanmoqda...";
+    if (locating) return;
+    locating = true;
     fab.classList.add("busy");
-    if (!quiet) status.textContent = "Joylashuvingiz aniqlanmoqda...";
     findPosition(
       pos => {
+        locating = false;
         fab.classList.remove("busy");
         const here = [pos.coords.latitude, pos.coords.longitude], off = Math.round(pos.coords.accuracy || 0);
         if (meMarker) meMarker.setLatLng(here);
@@ -2138,11 +2149,11 @@
         rideUserMoved = true;
         taxiMap.setView(here, off > 1500 ? 14 : 16);
       },
-      denied => {
+      (denied, code) => {
+        locating = false;
         fab.classList.remove("busy");
         if (myOrder && ORDER_OPEN.includes(myOrder.status)) return;
-        status.textContent = denied ? LOCATION_DENIED : LOCATION_FAILED;
-        if (!quiet) toast(denied ? LOCATION_DENIED : LOCATION_FAILED);
+        status.textContent = denied ? LOCATION_DENIED : `${LOCATION_FAILED} (kod ${code})`;
       }
     );
   }
