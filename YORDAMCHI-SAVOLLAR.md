@@ -282,6 +282,14 @@ _Tugmalar:_ «Ilova haqida»
 
 _Kalit so‘zlar:_ kim yaratgan, kim qilgan, asoschi, muallif, dasturchi, ishlab chiqqan
 
+### Tun rejimini qanday yoqaman?
+
+Bosh sahifaning tepasidagi 🌙 tugmasini bosing — ilova qorong‘i (tun) rangga o‘tadi. Kun rejimiga qaytish uchun ☀️ tugmasini bosing. Bu tugma har bir bo‘limning tepasida va «Mening hisobim» sahifasida ham bor.
+
+_Tugmalar:_ «Mening hisobim»
+
+_Kalit so‘zlar:_ tun, qora, qorong, kun rejim, dark, rang, mavzu, tema
+
 ## Qishloq
 
 ### Vaxshivor qishlog‘i haqida
