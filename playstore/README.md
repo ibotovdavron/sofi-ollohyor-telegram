@@ -8,7 +8,7 @@ Bu papkada Play Market uchun kerakli hamma narsa tayyor: rasmlar, matnlar, so'ro
 |---|---|
 | Ilova belgisi 512×512 | `icon-512.png` |
 | Reklama rasmi 1024×500 | `feature-graphic.png` |
-| Ekran rasmlari 1080×1920 (6 ta) | `screenshots/` |
+| Ekran rasmlari 1080×1920 (8 ta, sarlavhali) | `screenshots/` |
 | Maxfiylik siyosati | https://ibotovdavron.github.io/sofi-ollohyor-telegram/vaxshivor/privacy.html |
 | Hisobni o'chirish yo'riqnomasi | https://ibotovdavron.github.io/sofi-ollohyor-telegram/vaxshivor/privacy.html#delete |
 | Foydalanish shartlari | https://ibotovdavron.github.io/sofi-ollohyor-telegram/vaxshivor/terms.html |
@@ -112,7 +112,7 @@ Vaxshivor — Surxondaryo viloyati, Oltinsoy tumanidagi Vaxshivor qishlog‘i ah
 E’lon berish bepul. Ilovada reklama yo‘q.
 ```
 
-**Rasmlar:** `icon-512.png`, `feature-graphic.png`, `screenshots/` papkasidagi 6 ta rasm.
+**Rasmlar:** `icon-512.png`, `feature-graphic.png`, `screenshots/` papkasidagi 8 ta rasm (tartib bo'yicha yuklang).
 
 **Toifa:** Lifestyle (Turmush tarzi). **Teglar:** Taxi, Shopping, Local.
 
