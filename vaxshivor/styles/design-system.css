@@ -410,3 +410,18 @@ html.theme-anim body, html.theme-anim body * { transition: background-color .3s 
   .chips { flex-wrap: wrap; }
   .fab { bottom: 28px; } .bot-fab { bottom: 20px; } .bot-hint { bottom: 62px; }
 }
+
+/* Savol oynasi, maydon xatosi va rasm tanlash: matnlari telefon tiliga bog‘liq bo‘lmasin */
+.ask { width: min(420px, calc(100vw - 32px)); margin: auto; padding: 22px; border: 0; border-radius: var(--r-xl); background: var(--card); color: var(--text); }
+.ask::backdrop { background: rgba(6, 16, 15, .6); }
+.ask p { color: var(--text); margin: 0 0 18px; font-size: 17px; font-weight: 600; line-height: 1.45; }
+.ask input { margin-bottom: 18px; }
+.ask .actions { display: flex; gap: 10px; margin: 0; }
+.ask .actions button { flex: 1; min-height: 50px; justify-content: center; text-align: center; }
+.field-error { margin: 6px 0 10px; color: var(--garnet) !important; font-size: 14px; font-weight: 600; }
+[aria-invalid=true] { border-color: var(--garnet) !important; }
+.file-pick { position: relative; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px 6px 6px; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--card2); }
+.file-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-pick:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
+.file-btn { flex: none; padding: 9px 14px; border-radius: 10px; background: var(--card); font-weight: 600; }
+.file-pick #fPhotoName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

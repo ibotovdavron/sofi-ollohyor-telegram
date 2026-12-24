@@ -90,9 +90,9 @@ test("yo‘lovchi taksi chaqiradi va bekor qiladi; xato yashirilmaydi", { user: 
   await p.evaluate(() => go("taxi")); await p.waitForSelector(".leaflet-container");
   await p.fill("#toText", "Denov"); await p.waitForFunction(() => !document.getElementById("rideOrder").disabled);
   await p.click("#rideOrder"); await p.waitForSelector("#rideActive:not(.hidden)");
-  await p.evaluate(() => { window.__offline = true; }); await p.evaluate(() => cancelMyOrder());
+  await p.evaluate(() => { window.__offline = true; }); await p.evaluate(() => { cancelMyOrder(); }); await p.click(".ask [type=submit]");
   await p.waitForSelector("#toast.show"); assert.equal(await p.evaluate(() => __db.taxi_orders[0].status), "new");
-  await p.evaluate(() => { window.__offline = false; return cancelMyOrder(); });
+  await p.evaluate(() => { window.__offline = false; cancelMyOrder(); }); await p.click(".ask [type=submit]"); await p.waitForFunction(() => __db.taxi_orders.at(-1).status === "cancelled");
   assert.equal(await p.evaluate(() => __db.taxi_orders[0].status), "cancelled");
 });
 // navigator.geolocation o‘rniga: gps/net = [lat, lng, aniqlik] yoki xato kodi
@@ -159,7 +159,7 @@ test("yo‘nalish: tanlangan ikki nuqta xarita surilsa ham, buyurtma berilsa ham
   await p.click("#rideOrder"); await p.waitForSelector("#rideActive:not(.hidden)"); await drag(p, 70, 40);
   const o = await p.evaluate(() => __db.taxi_orders[0]);
   assert.deepEqual([o.from_lat, o.from_lng, o.to_lat, o.to_lng], want); assert.ok(o.price_offer > 0); assert.match(o.to_text, /^Ko‘cha/);
-  await p.evaluate(() => cancelMyOrder()); await p.click("text=Qayta chaqirish"); assert.deepEqual(await route(p), want);
+  await p.evaluate(() => { cancelMyOrder(); }); await p.click(".ask [type=submit]"); await p.click("text=Qayta chaqirish"); assert.deepEqual(await route(p), want);
   assert.ok(await p.isVisible("#rideOrder"));
 });
 test("yo‘nalish: jo‘nash joyi faqat tasdiqlansa o‘zgaradi, «Orqaga» qaytaradi", { user: "me" }, async p => {
@@ -220,6 +220,9 @@ test("rasm bo‘lmagan fayl rad etiladi", { user: "me" }, async p => {
 });
 test("o‘z e’lonini o‘chirsa rasmi ham o‘chadi; sharh va shikoyat ishlaydi", { user: "me" }, async p => {
   await p.evaluate(() => go("account")); await p.click("#myListings button:has-text('O‘chirish')");
+  await p.click(".ask button:has-text('Bekor qilish')"); await p.waitForSelector(".ask", { state: "detached" });
+  assert.ok(await p.evaluate(() => __db.listings.some(l => l.id === 7)));
+  await p.click("#myListings button:has-text('O‘chirish')"); await p.click(".ask button[type=submit]");
   await p.waitForFunction(() => __calls.some(c => c[1] === "remove"));
   assert.deepEqual(await p.evaluate(() => __calls.find(c => c[1] === "remove")[2]), ["me/a.jpg"]);
   await p.evaluate(() => go("ad")); await p.click("#listItems .cardlink:text('Sigir')");
@@ -235,6 +238,30 @@ test("administrator: tasdiqlaydi", { user: "me", admin: true }, async p => {
   await p.evaluate(() => { __db.listings.push({ ...__db.listings[2], id: 50, title: "Kutayotgan", is_approved: false }); go("admin"); });
   await p.click("#pendingList button:has-text('Tasdiqlash')"); await p.waitForFunction(() => __db.listings.find(l => l.id === 50).is_approved);
 });
+test("telefon inglizcha bo‘lsa ham hammasi o‘zbekcha", { user: "me" }, async p => {
+  assert.equal(await p.evaluate(() => navigator.language), "en-US");
+  assert.equal(await p.evaluate(() => document.documentElement.translate), false);
+  assert.ok(await p.locator('meta[name=google][content=notranslate]').count());
+  for (const f of ["privacy.html", "terms.html"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), /translate="no"/);
+  await p.evaluate(() => go("add")); await p.selectOption("#fKind", "ad"); await p.fill("#fTitle", ""); await p.click("#addSubmit");
+  assert.equal(await p.textContent("#fTitleError"), "Bu maydonni to‘ldiring.");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "fTitle");
+  assert.equal(await p.textContent("#fPhotoName"), "Rasm tanlanmagan");
+  await p.fill("#fTitle", "Velosiped"); assert.equal(await p.locator("#fTitleError").count(), 0);
+  await p.click("#addSubmit"); await p.waitForFunction(() => __db.listings.some(l => l.title === "Velosiped"));
+  assert.match(await p.evaluate(() => timeAgo("2026-03-05T09:00:00Z")), /^05\.03\.2026$|daqiqa|soat|kun|hozir/);
+  assert.match(await p.evaluate(() => clock(new Date(2026, 0, 1, 15, 4, 9))), /^15:04:09$/);
+});
+test("savol oynasi: Esc, orqadagi oynani yopmaydi; hisobni o‘chirish yozib tasdiqlanadi", { user: "me" }, async p => {
+  await p.evaluate(() => go("shop")); await p.click("#listItems .cardlink"); await p.waitForSelector("#sheet:not(.hidden)");
+  await p.evaluate(() => { askUser("Sinov?").then(v => window.__a = v); }); await p.waitForSelector(".ask");
+  await p.keyboard.press("Escape"); await p.waitForFunction(() => window.__a === null);
+  assert.ok(await p.isVisible("#sheet")); await p.keyboard.press("Escape"); await p.waitForSelector("#sheet", { state: "hidden" });
+  await p.evaluate(() => go("account")); await p.click("#deleteAccountBtn"); await p.click(".ask [type=submit]");
+  await p.fill(".ask input", "yo‘q"); await p.click(".ask [type=submit]");
+  await p.waitForFunction(() => document.getElementById("deleteAccountStatus").textContent === "Bekor qilindi.");
+  assert.ok(!await p.evaluate(() => __calls.some(c => c[0] === "rpc" && /delete/.test(c[1]))));
+});
 
 (async () => {
   const srv = http.createServer((q, r) => {
@@ -246,7 +273,7 @@ test("administrator: tasdiqlaydi", { user: "me", admin: true }, async p => {
   const browser = await chromium.launch();
   let failed = 0;
   const run = async ({ name, cfg, fn }) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", geolocation: { latitude: 38.34, longitude: 67.73 }, permissions: ["geolocation"] });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US", serviceWorkers: "block", geolocation: { latitude: 38.34, longitude: 67.73 }, permissions: ["geolocation"] });
     ctx.setDefaultTimeout(8000);
     const errs = [], missing = [];
     await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.protocol), r => r.abort());
@@ -257,7 +284,7 @@ test("administrator: tasdiqlaydi", { user: "me", admin: true }, async p => {
       EventTarget.prototype.addEventListener = function (t, ...a) { if (t === "click" && this instanceof Element) this.__l = true; return add.call(this, t, ...a); };
     });
     const p = await ctx.newPage();
-    p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => d.accept());
+    p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => { errs.push("telefon tilidagi oyna ochildi: " + d.message()); d.accept(); });
     p.on("response", r => { if (r.status() === 404) missing.push(r.url()); });
     try {
       await p.goto(base); await p.waitForFunction(() => document.getElementById("splash").classList.contains("out"));

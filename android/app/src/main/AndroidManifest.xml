@@ -45,6 +45,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${hostName}" android:pathPrefix="/sofi-ollohyor-telegram/vaxshivor" />
             </intent-filter>
+            <!-- Chrome joylashuvni ilovadan saytning ildiz manzili bo'yicha so'raydi. Bu filtr bo'lmasa, ilovani
+                 topolmaydi va sayt "joylashuv topilmadi (kod 2)" xatosini oladi. BROWSABLE yo'q: oddiy havolalar brauzerda qoladi. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="https" android:host="${hostName}" android:path="/" />
+            </intent-filter>
         </activity>
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />

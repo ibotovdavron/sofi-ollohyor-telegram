@@ -46,7 +46,7 @@ class LocationCommandHandler implements ExtraCommandHandler {
             @Override public void onError(String message) {
                 Bundle data = new Bundle();
                 data.putString("message", message);
-                send("onNewErrorAvailable", data);
+                send("onNewLocationError", data);   // Chrome aynan shu nomni kutadi (kutubxonadagi nom boshqa)
             }
             private void send(String name, Bundle data) {
                 try {
