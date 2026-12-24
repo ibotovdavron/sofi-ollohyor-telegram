@@ -2,15 +2,17 @@
 
 Bu ro‘yxat ilovadagi robot yordamchi javob beradigan barcha savollar. Ular `vaxshivor/index.html` faylidagi `FAQ` ro‘yxatida turadi: matnni o‘sha yerda o‘zgartirsangiz, robotning javobi ham o‘zgaradi.
 
-## Yangi foydalanuvchiga tanishtiruv (7 qadam)
+## Yangi foydalanuvchiga tanishtiruv (9 qadam, ovozli)
 
-1. **👋 Assalomu alaykum! Men Cho‘pon** — Vaxshivor ilovasining yordamchisiman. Bir daqiqada ilova bilan tanishtirib qo‘yaman.
-2. **🚕 Taksi** — Xaritada turgan joyingizni belgilang, borish manzilini yozing — narx oldindan ko‘rinadi. «Taksi chaqirish»ni bosing, haydovchi kelayotganini xaritada kuzatasiz.
-3. **🛍️ Do‘kon** — Qishloq do‘konlaridagi mahsulotlar va narxlar. Yoqqanini yurakcha bilan saqlang, sotuvchiga bir bosishda qo‘ng‘iroq qiling.
-4. **🔧 Ustalar** — Elektrik, santexnik, quruvchi va boshqa ustalar. Baho va sharhlarga qarab tanlang.
-5. **📰 E’lonlar va Ish** — Sotaman, olaman, ijara, chorva, qishloq xabarlari hamda bo‘sh ish o‘rinlari — yangiliklar kabi bir joyda.
-6. **➕ E’lon berish — bepul** — Pastdagi «E’lon berish» tugmasini bosing, rasm qo‘shing va yuboring. Administrator tekshirgach, e’loningiz chiqadi.
-7. **🤖 Savolingiz bo‘lsa — men shu yerdaman** — Chap pastdagi menga bosing: savollaringizga javob beraman va kerakli bo‘limga olib boraman.
+1. **Assalomu alaykum! Men Cho‘pon** — Vaxshivor ilovasining yordamchisiman. Hozir sizga ilovaning har bir qismini ko‘rsatib, tushuntirib beraman.
+2. **Qidiruv** — Bu yerga nima kerakligini yozing: mahsulot, usta, taksi yoki ish. Ilova hamma bo‘limlardan qidirib beradi.
+3. **Taksi** — Taksi chaqirish uchun shu tugmani bosing. Xaritada turgan joyingizni, keyin boradigan joyingizni tanlaysiz. Narx oldindan ko‘rinadi, haydovchi kelayotganini xaritada kuzatasiz.
+4. **Do‘kon** — Bu yerda qishloq do‘konlaridagi mahsulotlar va narxlar. Yoqqanini yurakcha bilan saqlang, sotuvchiga bir bosishda qo‘ng‘iroq qiling.
+5. **Ustalar, E’lonlar, Ish, Qishloq** — Ustalar — elektrik, santexnik va boshqa ustalar. E’lonlar — qishloq yangiliklari, sotish va ijara. Ish — bo‘sh ish o‘rinlari. Qishloq — Vaxshivor tarixi.
+6. **E’lon berish** — O‘z e’loningizni bepul joylash uchun shu tugmani bosing. Rasm qo‘shing va yuboring. Administrator tekshirgach, e’loningiz hammaga ko‘rinadi.
+7. **Mening hisobim** — Bu yerda Google orqali kirasiz. Profilingiz, e’lonlaringiz va sozlamalar shu yerda.
+8. **Pastki menyu** — Istalgan bo‘limga tez o‘tish uchun pastdagi menyudan foydalaning: Bosh sahifa, Do‘kon, Usta, Taksi, E’lon va Ish.
+9. **Men doim shu yerdaman** — Savolingiz bo‘lsa, menga bosing. Savollaringizga javob beraman va kerakli joyga olib boraman. Omad!
 
 ## Umumiy
 
