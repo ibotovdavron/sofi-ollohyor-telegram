@@ -223,3 +223,41 @@ create policy "orders_update" on public.taxi_orders
   for update to authenticated
   using (passenger_id = auth.uid() or driver_id = auth.uid() or (status = 'new' and public.is_taxi_driver()))
   with check (passenger_id = auth.uid() or driver_id = auth.uid());
+
+-- 9) Shikoyatlar (Google Play talabi: foydalanuvchi kontenti ustidan shikoyat qilish).
+create table if not exists public.reports (
+  id bigint generated always as identity primary key,
+  reporter_id uuid default auth.uid() references auth.users (id) on delete set null,
+  target_type text not null check (target_type in ('listing', 'review')),
+  target_id text not null check (char_length(target_id) <= 40),
+  reason text not null check (char_length(reason) between 2 and 80),
+  details text check (char_length(details) <= 500),
+  status text not null default 'new' check (status in ('new', 'done')),
+  created_at timestamptz not null default now()
+);
+create index if not exists reports_status_idx on public.reports (status, created_at);
+alter table public.reports enable row level security;
+
+drop policy if exists "reports_insert" on public.reports;
+create policy "reports_insert" on public.reports
+  for insert to authenticated with check (reporter_id = auth.uid() and status = 'new');
+drop policy if exists "reports_admin_read" on public.reports;
+create policy "reports_admin_read" on public.reports
+  for select to authenticated using (public.is_admin());
+drop policy if exists "reports_admin_update" on public.reports;
+create policy "reports_admin_update" on public.reports
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- 10) Hisobni o'chirish (Google Play talabi). Foydalanuvchi faqat o'z hisobini o'chiradi;
+-- profil, e'lonlar, sharhlar, taksi joylashuvi va buyurtmalari "on delete cascade" orqali o'chadi.
+create or replace function public.delete_my_account()
+returns void language plpgsql security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

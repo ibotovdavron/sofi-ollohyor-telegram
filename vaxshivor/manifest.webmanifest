@@ -1,7 +1,7 @@
 {
   "name": "Vaxshivor — Qishloq portali",
   "short_name": "Vaxshivor",
-  "description": "Vaxshivor qishlog‘i: do‘kon, ustalar, taksi, e’lonlar va ish o‘rinlari.",
+  "description": "Vaxshivor qishlog‘i ilovasi: taksi chaqirish, do‘kon, ustalar, e’lonlar va ish o‘rinlari — hammasi bir joyda.",
   "lang": "uz",
   "start_url": "./",
   "scope": "./",
@@ -10,13 +10,74 @@
   "background_color": "#f2f3f5",
   "theme_color": "#f2f3f5",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "E’lon qo‘shish", "url": "./#add" },
-    { "name": "Taksi", "url": "./#taxi" },
-    { "name": "Ustalar", "url": "./#master" }
+    {
+      "name": "Taksi chaqirish",
+      "url": "./#taxi"
+    },
+    {
+      "name": "E’lon qo‘shish",
+      "url": "./#add"
+    },
+    {
+      "name": "Do‘kon",
+      "url": "./#shop"
+    }
+  ],
+  "id": "./",
+  "dir": "ltr",
+  "categories": [
+    "lifestyle",
+    "shopping",
+    "travel"
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/1-bosh.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Bosh sahifa"
+    },
+    {
+      "src": "screenshots/2-taksi.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Taksi chaqirish"
+    },
+    {
+      "src": "screenshots/3-dokon.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Do‘kon"
+    },
+    {
+      "src": "screenshots/4-elonlar.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "E’lonlar"
+    }
   ]
 }

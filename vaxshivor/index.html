@@ -1023,6 +1023,20 @@
     .about-banner { background: #fff !important; border: 1px solid var(--border) !important; color: var(--text); }
     .offline-bar { background: #fef3c7; color: #92400e; }
     footer, footer a { color: #9aa1ab !important; }
+    .consent { font-size: 12px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+    .danger-zone { margin-top: 18px; border-color: #fecaca !important; }
+    .danger-zone h3 { color: #b91c1c; }
+    .legal-links { text-align: center; font-size: 13px; margin: 14px 0; }
+    .report-btn { color: #b45309 !important; }
+    .report-pop { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)) !important; }
+    .report-pop h3 { margin: 0 0 4px; font-size: 19px; }
+    .reasons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    .reason { padding: 9px 13px; border-radius: 999px; font-size: 14px; background: #f3f4f6; border: 1px solid transparent; }
+    .reason.on { background: #fff7ed; border-color: #f97316; color: #9a3412; }
+    .block-row { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0 12px; color: var(--text); }
+    .block-row input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; }
+    .report-send { display: block; width: 100%; padding: 14px; border-radius: 14px; text-align: center; font-size: 16px; }
+    .report-pop .skip { display: block; width: 100%; margin-top: 6px; background: none; text-align: center; color: var(--muted); }
   </style>
 </head>
 
@@ -1089,6 +1103,7 @@
       </button>
     <p class="auth-status" role="status"></p>
     <button type="button" class="skip" onclick="closeSplash(true)">Hozircha kirmasdan ko‘rish</button>
+    <p class="consent" style="color:#a7d8bf">Kirish orqali <a href="terms.html" style="color:#d1fae5">Shartlar</a> va <a href="privacy.html" style="color:#d1fae5">Maxfiylik siyosati</a>ga rozilik bildirasiz.</p>
   </div>
 </div>
 <script>
@@ -1455,7 +1470,7 @@
         <label for="rName">Ism va familiya</label>
         <input id="rName" required minlength="2" maxlength="80" autocomplete="name" placeholder="Masalan: Aliyev Vali">
         <label for="rAge">Yoshingiz</label>
-        <input id="rAge" type="number" inputmode="numeric" required min="12" max="100" placeholder="Masalan: 28">
+        <input id="rAge" type="number" inputmode="numeric" required min="13" max="100" placeholder="Masalan: 28">
         <label for="rPhone">Telefon raqam</label>
         <input id="rPhone" type="tel" required minlength="9" maxlength="20" autocomplete="tel" placeholder="+998 90 123 45 67">
       </div>
@@ -1475,6 +1490,7 @@
         <button type="submit" id="regNext" class="primary">Davom etish →</button>
       </div>
       <p id="regStatus" role="status"></p>
+      <p class="consent">Davom etib, siz <a href="terms.html">Foydalanish shartlari</a> va <a href="privacy.html">Maxfiylik siyosati</a>ga rozilik bildirasiz.</p>
     </form>
     <button type="button" class="linkish" id="regCancel"></button>
   </section>
@@ -1513,6 +1529,14 @@
       </div>
       <h2>📋 Mening e’lonlarim</h2>
       <div id="myListings"></div>
+
+      <div class="card danger-zone">
+        <h3>Hisobni o‘chirish</h3>
+        <p>Hisobingiz, profilingiz, e’lonlaringiz, sharhlaringiz va taksi ma’lumotlaringiz butunlay o‘chiriladi. Buni qaytarib bo‘lmaydi.</p>
+        <button type="button" class="danger" id="deleteAccountBtn">🗑 Hisobimni o‘chirish</button>
+        <p id="deleteAccountStatus" class="time" role="status"></p>
+      </div>
+      <p class="legal-links"><a href="privacy.html">Maxfiylik siyosati</a> · <a href="terms.html">Foydalanish shartlari</a></p>
     </div>
   </section>
 
@@ -1547,6 +1571,8 @@
         <button type="button" onclick="signOut()">Chiqish</button>
       </div>
       <div id="adminBody">
+        <h2>🚩 Shikoyatlar</h2>
+        <div id="reportList"></div>
         <h2>⏳ Tasdiq kutayotgan e’lonlar</h2>
         <div id="pendingList"></div>
       </div>
@@ -1556,12 +1582,13 @@
   <footer>
     Vaxshivor qishloq portali<br>
     Hamjihatlik · Mehnat · Farovonlik<br>
-    <a href="#app" style="color:#8291a8">Ilova haqida</a> · <a href="#admin" style="color:#8291a8">Administrator</a>
+    <a href="#app">Ilova haqida</a> · <a href="privacy.html">Maxfiylik siyosati</a> · <a href="terms.html">Shartlar</a> · <a href="#admin">Administrator</a>
   </footer>
 </main>
 
 <div id="sheet" class="sheet-wrap hidden" role="dialog" aria-modal="true"></div>
 <div id="orderPopup" class="sheet-wrap hidden" role="alertdialog" aria-modal="true" style="z-index:60"></div>
+<div id="reportPopup" class="sheet-wrap hidden" role="dialog" aria-modal="true" style="z-index:70"></div>
 
 <button class="fab primary" id="fab" onclick="go('add')">➕ E’lon</button>
 
@@ -1728,7 +1755,8 @@
     demoMode = false;
 
     // Taksi bo‘limida faqat "Taksi haydovchisi" sifatida ro‘yxatdan o‘tganlarning e’lonlari ko‘rinadi.
-    let rows = data || [];
+    // Foydalanuvchi yashirgan odamlarning e’lonlari ko‘rsatilmaydi.
+    let rows = (data || []).filter(i => !blockedUsers.has(i.user_id));
     const drivers = await db.rpc("taxi_driver_ids");
     if (!drivers.error && Array.isArray(drivers.data)) {
       const ids = new Set(drivers.data);
@@ -2221,8 +2249,9 @@
     }
 
     // Sharhlar ro‘yxati
-    reviews.forEach(r => {
+    reviews.filter(r => !blockedUsers.has(r.user_id)).forEach(r => {
       const canDelete = currentUser && (r.user_id === currentUser.id || isAdminUser);
+      const canReport = !currentUser || r.user_id !== currentUser.id;
       box.append(el("div", { class: "review" },
         el("div", { class: "head" },
           el("span", { class: "who" }, r.author_name || "Foydalanuvchi"),
@@ -2236,7 +2265,8 @@
               if (delError) { alert("O‘chirib bo‘lmadi."); return; }
               await afterReviewChange(item, box);
             }
-          }, "O‘chirish") : null),
+          }, "O‘chirish") : null,
+          canReport ? el("button", { type: "button", class: "del", onclick: () => openReport("review", r.id, r.user_id) }, "Shikoyat") : null),
         r.comment ? el("p", {}, r.comment) : null));
     });
   }
@@ -2249,6 +2279,77 @@
     if (page in KINDS) renderList(page);
     else if (page === "home") renderHome();
   }
+
+  // ---------- Shikoyat qilish va foydalanuvchini yashirish ----------
+  let blockedUsers = new Set();
+  try { blockedUsers = new Set(JSON.parse(localStorage.getItem("blockedUsers") || "[]")); } catch (e) {}
+  const REPORT_REASONS = ["Firibgarlik yoki aldov", "Haqoratli yoki nomaqbul", "Spam yoki takroriy", "Noto‘g‘ri ma’lumot", "Taqiqlangan mahsulot", "Boshqa"];
+
+  function openReport(type, id, userId) {
+    const wrap = document.getElementById("reportPopup");
+    if (!currentUser) {
+      if (confirm("Shikoyat yuborish uchun hisobingizga kiring. Kirish sahifasiga o‘tilsinmi?")) { closeSheet(); go("account"); }
+      return;
+    }
+    let reason = null;
+    const status = el("p", { class: "time", role: "status" });
+    const details = el("textarea", { maxlength: "500", placeholder: "Qo‘shimcha izoh (ixtiyoriy)" });
+    const block = el("input", { type: "checkbox", id: "blockUser" });
+    const reasons = el("div", { class: "reasons" }, ...REPORT_REASONS.map(r => el("button", {
+      type: "button", class: "reason",
+      onclick: e => { reason = r; status.textContent = ""; reasons.querySelectorAll(".reason").forEach(b => b.classList.toggle("on", b === e.currentTarget)); }
+    }, r)));
+    const send = el("button", { type: "button", class: "primary report-send" }, "Yuborish");
+    send.addEventListener("click", async () => {
+      if (!reason) { status.textContent = "Sababini tanlang."; return; }
+      send.disabled = true;
+      status.textContent = "Yuborilmoqda...";
+      const { error } = await db.from("reports").insert({
+        target_type: type, target_id: String(id), reason, details: details.value.trim() || null
+      });
+      send.disabled = false;
+      if (error) { console.error("Shikoyat xatosi:", error.message); status.textContent = "Yuborilmadi. Birozdan so‘ng qayta urinib ko‘ring."; return; }
+      if (block.checked && userId) {
+        blockedUsers.add(userId);
+        try { localStorage.setItem("blockedUsers", JSON.stringify([...blockedUsers])); } catch (e) {}
+        cache = null;
+      }
+      wrap.replaceChildren(el("div", { class: "sheet report-pop", onclick: e => e.stopPropagation() },
+        el("div", { class: "big", style: "font-size:40px;text-align:center" }, "✅"),
+        el("h3", { style: "text-align:center" }, "Rahmat! Shikoyatingiz yuborildi"),
+        el("p", { style: "text-align:center" }, "Administrator uni 24 soat ichida ko‘rib chiqadi."),
+        el("button", { type: "button", class: "primary report-send", onclick: () => { closeReport(); if (block.checked) { closeSheet(); route(); } } }, "Yopish")));
+    });
+    wrap.replaceChildren(el("div", { class: "sheet report-pop", onclick: e => e.stopPropagation() },
+      el("h3", {}, type === "review" ? "Sharh ustidan shikoyat" : "E’lon ustidan shikoyat"),
+      el("p", {}, "Nima noto‘g‘ri?"),
+      reasons, details,
+      userId ? el("label", { class: "block-row" }, block, " Bu foydalanuvchining e’lon va sharhlarini menga ko‘rsatmaslik") : null,
+      send,
+      el("button", { type: "button", class: "skip", onclick: closeReport }, "Bekor qilish"),
+      status));
+    wrap.onclick = closeReport;
+    wrap.classList.remove("hidden");
+  }
+
+  function closeReport() { document.getElementById("reportPopup").classList.add("hidden"); }
+
+  // ---------- Hisobni o‘chirish ----------
+  document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+    const status = document.getElementById("deleteAccountStatus");
+    if (!currentUser || !db) return;
+    if (!confirm("Hisobingiz va barcha ma’lumotlaringiz butunlay o‘chiriladi. Davom etasizmi?")) return;
+    const word = prompt("Tasdiqlash uchun «O‘CHIRISH» deb yozing:");
+    if (!word || word.trim().toUpperCase().replace(/[‘'`]/g, "") !== "OCHIRISH") { status.textContent = "Bekor qilindi."; return; }
+    status.textContent = "O‘chirilmoqda...";
+    if (sharing) await stopSharing();
+    const { error } = await db.rpc("delete_my_account");
+    if (error) { console.error("Hisobni o‘chirish xatosi:", error.message); status.textContent = "O‘chirib bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring."; return; }
+    try { ["myStudentName", "favs", "blockedUsers"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    await signOut();
+    alert("Hisobingiz o‘chirildi.");
+    go("home");
+  });
 
   function closeSheet() {
     document.getElementById("sheet").classList.add("hidden");
@@ -2282,7 +2383,10 @@
         el("div", { class: "actions" },
           phone && el("a", { class: "btn success", href: `tel:${phone}` }, "📞 Qo‘ng‘iroq qilish"),
           handle && el("a", { class: "btn", href: `https://t.me/${handle}`, target: "_blank", rel: "noopener" }, "✈️ Telegram"),
-          el("button", { type: "button", onclick: () => shareItem(item) }, "🔗 Ulashish")),
+          el("button", { type: "button", onclick: () => shareItem(item) }, "🔗 Ulashish"),
+          !(currentUser && item.user_id === currentUser.id) && !String(item.id).startsWith("d")
+            ? el("button", { type: "button", class: "report-btn", onclick: () => openReport("listing", item.id, item.user_id) }, "⚠️ Shikoyat")
+            : null),
         reviewsBox
       )
     );
@@ -3708,6 +3812,7 @@
       return;
     }
 
+    renderReports();
     const out = document.getElementById("pendingList");
     out.replaceChildren(el("div", { class: "notice" }, "Yuklanmoqda..."));
     const { data: rows, error } = await db
@@ -3721,6 +3826,50 @@
     out.replaceChildren();
     if (!rows.length) { out.append(el("div", { class: "notice" }, "Yangi e’lonlar yo‘q. 👍")); return; }
     rows.forEach(r => out.append(itemCard(r, { admin: true })));
+  }
+
+  // Foydalanuvchilar yuborgan shikoyatlar: administrator ko‘rib chiqadi.
+  async function renderReports() {
+    const out = document.getElementById("reportList");
+    out.replaceChildren(el("div", { class: "notice" }, "Yuklanmoqda..."));
+    const { data, error } = await db.from("reports").select("*").eq("status", "new").order("created_at", { ascending: true }).limit(100);
+    if (error) { out.replaceChildren(el("div", { class: "notice" }, "Shikoyatlar hozircha mavjud emas.")); return; }
+    if (!data.length) { out.replaceChildren(el("div", { class: "notice" }, "Yangi shikoyat yo‘q. 👍")); return; }
+
+    const listingIds = data.filter(r => r.target_type === "listing").map(r => Number(r.target_id));
+    const reviewIds = data.filter(r => r.target_type === "review").map(r => Number(r.target_id));
+    const [ls, rs] = await Promise.all([
+      listingIds.length ? db.from("listings").select("id, title, contact_name").in("id", listingIds) : { data: [] },
+      reviewIds.length ? db.from("reviews").select("id, comment, author_name").in("id", reviewIds) : { data: [] }
+    ]);
+    const lMap = new Map((ls.data || []).map(x => [String(x.id), x]));
+    const rMap = new Map((rs.data || []).map(x => [String(x.id), x]));
+
+    const close = async (r, removeTarget) => {
+      if (removeTarget) {
+        if (!confirm("Shikoyat qilingan narsa o‘chirilsinmi?")) return;
+        const table = r.target_type === "listing" ? "listings" : "reviews";
+        const del = await db.from(table).delete().eq("id", Number(r.target_id));
+        if (del.error) { alert("O‘chirib bo‘lmadi."); return; }
+        cache = null;
+      }
+      await db.from("reports").update({ status: "done" }).eq("id", r.id);
+      renderReports();
+    };
+
+    out.replaceChildren(...data.map(r => {
+      const target = r.target_type === "listing" ? lMap.get(String(r.target_id)) : rMap.get(String(r.target_id));
+      const what = !target ? "(allaqachon o‘chirilgan)"
+        : r.target_type === "listing" ? `E’lon: «${target.title}» — ${target.contact_name || ""}`
+        : `Sharh: «${target.comment || "(matnsiz)"}» — ${target.author_name || ""}`;
+      return el("div", { class: "card" },
+        el("div", { class: "meta" }, el("span", { class: "tag status-pending" }, r.reason), el("span", { class: "tag" }, timeAgo(r.created_at))),
+        el("p", { style: "margin:6px 0;color:var(--text);font-weight:600" }, what),
+        r.details ? el("p", { class: "desc" }, r.details) : null,
+        el("div", { class: "actions" },
+          target ? el("button", { type: "button", class: "danger", onclick: () => close(r, true) }, "🗑 O‘chirish") : null,
+          el("button", { type: "button", onclick: () => close(r, false) }, "✓ Ko‘rib chiqildi")));
+    }));
   }
 
   async function moderate(id, action) {
