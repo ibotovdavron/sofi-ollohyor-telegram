@@ -4690,7 +4690,31 @@
     speechSynthesis.onvoiceschanged = () => { pickedVoice = pickVoice(); };
   }
   const plain = t => String(t).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/[«»]/g, "").replace(/\s+/g, " ").trim();
-  function speak(text, onEnd) {
+  // Tabiiy o‘zbekcha ovoz yozuvlari (NeuronAI, «Jasur» ovozi): vaxshivor/voice/<id>.mp3.
+  // Ro‘yxatdagi yozuv bo‘lsa o‘sha ijro etiladi, bo‘lmasa telefon ovozi o‘qiydi.
+  const VOICE_CLIPS = new Set([]);
+  let clipPlayer = null;
+
+  function speak(text, onEnd, clipId) {
+    if (typeof onEnd === "string") { clipId = onEnd; onEnd = null; }
+    if (!voiceOn) { onEnd?.(); return; }
+    stopSpeaking();
+    const svg = document.querySelector(".tour .chopon") || document.querySelector("#botFab .chopon");
+    if (clipId && VOICE_CLIPS.has(clipId)) {
+      const a = new Audio(`voice/${clipId}.mp3`);
+      clipPlayer = a;
+      const done = () => { svg?.classList.remove("talk"); if (clipPlayer === a) clipPlayer = null; };
+      a.onended = () => { done(); onEnd?.(); };
+      // Yozuv yuklanmasa yoki brauzer ruxsat bermasa, telefon ovoziga o‘tamiz.
+      a.onerror = () => { done(); speakTts(text, onEnd); };
+      svg?.classList.add("talk");
+      a.play().catch(() => { done(); speakTts(text, onEnd); });
+      return;
+    }
+    speakTts(text, onEnd);
+  }
+
+  function speakTts(text, onEnd) {
     if (!voiceOn || !window.speechSynthesis) { onEnd?.(); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(plain(text));
@@ -4702,6 +4726,7 @@
     speechSynthesis.speak(u);
   }
   function stopSpeaking() {
+    if (clipPlayer) { clipPlayer.pause(); clipPlayer = null; }
     if (window.speechSynthesis) speechSynthesis.cancel();
     document.querySelectorAll(".chopon.talk").forEach(x => x.classList.remove("talk"));
   }
@@ -4737,13 +4762,13 @@
     go(target);
   }
 
-  function botSay(text, acts, delay = 650) {
+  function botSay(text, acts, delay = 650, clipId) {
     const typing = el("div", { class: "msg-row" }, chopon("head"),
       el("div", { class: "msg bot typing" }, el("i"), el("i"), el("i")));
     botMsgs().append(typing); botScroll();
     return new Promise(res => setTimeout(() => {
       typing.replaceWith(el("div", { class: "msg-row" }, chopon("head"), el("div", { class: "msg bot" }, text)));
-      if (!document.getElementById("botPanel").classList.contains("hidden")) speak(text);
+      if (!document.getElementById("botPanel").classList.contains("hidden")) speak(text, null, clipId);
       if (acts?.length) botMsgs().append(el("div", { class: "msg-acts" }, ...acts.map(([label, target]) => el("button", { type: "button", onclick: () => botAct(target) }, label))));
       botScroll(); res();
     }, delay));
@@ -4753,13 +4778,13 @@
     botMsgs().append(el("div", { class: "msg me" }, text)); botScroll();
     if (botNorm(text).includes("barcha savol") || botNorm(text) === "savollar") return botShowAll();
     const f = botFind(text);
-    if (f) return botSay(f.a, f.acts);
+    if (f) return botSay(f.a, f.acts, undefined, `faq-${FAQ.indexOf(f) + 1}`);
     return botSay("Kechirasiz, bu savolni tushunmadim 🤔\nPastdagi tayyor savollardan birini tanlang yoki boshqacha yozib ko‘ring. Masalan: «taksi», «e’lon berish», «usta».",
-      [["📋 Barcha savollar", "__all"]]);
+      [["📋 Barcha savollar", "__all"]], undefined, "tushunmadim");
   }
 
   function botShowAll() {
-    return botSay("Mana, men javob bera oladigan savollar. Keraklisini bosing:", null, 400).then(() => {
+    return botSay("Mana, men javob bera oladigan savollar. Keraklisini bosing:", null, 400, "barcha").then(() => {
       const cats = [...new Set(FAQ.filter(f => f.cat !== "Suhbat").map(f => f.cat))];
       cats.forEach(c => {
         botMsgs().append(el("div", { class: "faq-cat" }, c));
@@ -4779,7 +4804,7 @@
       botStarted = true;
       const name = currentUser ? (profile?.full_name || userName(currentUser)).split(" ")[0] : "";
       botSay(`Assalomu alaykum${name && !name.includes("@") ? ", " + name : ""}! 👋\nMen ${BOT_NAME} — Vaxshivor ilovasining yordamchisiman. Savolingizni yozing yoki pastdagilardan tanlang.`,
-        [["🎬 Ilova bilan tanishish", "tour"], ["📋 Barcha savollar", "__all"]], 500);
+        [["🎬 Ilova bilan tanishish", "tour"], ["📋 Barcha savollar", "__all"]], 500, "salom");
     }
     setTimeout(() => document.getElementById("botText").focus({ preventScroll: true }), 350);
   }
@@ -4867,7 +4892,7 @@
       const bubble = el("div", { class: "tour-bubble " + side },
         el("div", { class: "tb-head" },
           el("b", {}, st.t),
-          el("button", { type: "button", class: "tb-voice", "data-voice-btn": "", onclick: () => { setVoice(!voiceOn); if (voiceOn) speak(st.t + ". " + st.d); } }, voiceOn ? "🔊" : "🔇")),
+          el("button", { type: "button", class: "tb-voice", "data-voice-btn": "", onclick: () => { setVoice(!voiceOn); if (voiceOn) speak(st.t + ". " + st.d, null, `tour-${tourStep + 1}`); } }, voiceOn ? "🔊" : "🔇")),
         el("p", {}, st.d),
         el("div", { class: "tb-foot" },
           el("span", { class: "tb-count" }, `${tourStep + 1} / ${TOUR.length}`),
@@ -4889,7 +4914,7 @@
 
       const acts = ["wave", "jump", "hoe", "wave", "jump", "wave", "hoe", "wave", "jump"];
       setTimeout(() => choponDo(document.querySelector(".tour .chopon"), acts[tourStep % acts.length]), 200);
-      speak(st.t + ". " + st.d);
+      speak(st.t + ". " + st.d, null, `tour-${tourStep + 1}`);
     });
   }
   window.addEventListener("resize", () => { if (!document.getElementById("tour").classList.contains("hidden")) renderTour(); });
