@@ -1,10 +1,10 @@
-# Robot yordamchi «Cho‘pon» — savol va javoblar
+# Robot yordamchi «Dehqon» — savol va javoblar
 
 Bu ro‘yxat ilovadagi robot yordamchi javob beradigan barcha savollar. Ular `vaxshivor/index.html` faylidagi `FAQ` ro‘yxatida turadi: matnni o‘sha yerda o‘zgartirsangiz, robotning javobi ham o‘zgaradi.
 
 ## Yangi foydalanuvchiga tanishtiruv (9 qadam, ovozli)
 
-1. **Assalomu alaykum! Men Cho‘pon** — Vaxshivor ilovasining yordamchisiman. Hozir sizga ilovaning har bir qismini ko‘rsatib, tushuntirib beraman.
+1. **Assalomu alaykum! Men Dehqon** — Vaxshivor ilovasining yordamchisiman. Hozir sizga ilovaning har bir qismini ko‘rsatib, tushuntirib beraman.
 2. **Qidiruv** — Bu yerga nima kerakligini yozing: mahsulot, usta, taksi yoki ish. Ilova hamma bo‘limlardan qidirib beradi.
 3. **Taksi** — Taksi chaqirish uchun shu tugmani bosing. Xaritada turgan joyingizni, keyin boradigan joyingizni tanlaysiz. Narx oldindan ko‘rinadi, haydovchi kelayotganini xaritada kuzatasiz.
 4. **Do‘kon** — Bu yerda qishloq do‘konlaridagi mahsulotlar va narxlar. Yoqqanini yurakcha bilan saqlang, sotuvchiga bir bosishda qo‘ng‘iroq qiling.
@@ -330,6 +330,6 @@ _Kalit so‘zlar:_ rahmat, raxmat, tashakkur, spasibo, ofarin, zor
 
 ### Salom
 
-Va alaykum assalom! Men Cho‘pon. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing.
+Va alaykum assalom! Men Dehqon. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing.
 
 _Kalit so‘zlar:_ salom, assalom, privet, hayrli, xayrli
