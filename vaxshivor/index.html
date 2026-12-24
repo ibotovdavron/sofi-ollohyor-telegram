@@ -14,6 +14,15 @@
   <meta name="apple-mobile-web-app-title" content="Vaxshivor">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
+  <script>
+    // Tun/kun rejimi: foydalanuvchi tanlagani, bo‘lmasa telefonning o‘z rejimi.
+    (function () {
+      let t = null; try { t = localStorage.getItem("theme"); } catch (e) {}
+      const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+      document.querySelector('meta[name="theme-color"]').content = dark ? "#0f1115" : "#f2f3f5";
+    })();
+  </script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
@@ -1208,6 +1217,107 @@
     .chopon .cp-mouth { transform-box: view-box; transform-origin: 100px 86px; }
     .chopon.talk .cp-mouth { animation: cpTalk .28s ease-in-out infinite alternate; }
     @keyframes cpTalk { from { transform: scaleY(.6); } to { transform: scale(1.15, 2.1); } }
+
+    /* =================================================================
+       TUN REJIMI (html.dark)
+       ================================================================= */
+    .theme-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 18px; flex-shrink: 0; margin-left: auto; background: #fff; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .theme-btn + .account-btn { margin-left: 8px; }
+    body.reg .theme-btn { display: none; }
+    html.theme-anim body, html.theme-anim body * { transition: background-color .3s ease, color .3s ease, border-color .3s ease !important; }
+
+    html.dark {
+      color-scheme: dark;
+      --bg: #0f1115; --card: #1a1d24; --card2: #23272f; --border: #2c313a;
+      --text: #eceef2; --muted: #9aa3b2; --blue: #60a5fa; --green: #22c55e; --amber: #fbbf24;
+      --uzum: #9b5cff; --news: #ef4444;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.25);
+    }
+    html.dark body { background: var(--bg) !important; color: var(--text); }
+    html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark b, html.dark strong, html.dark label { color: var(--text); }
+
+    /* umumiy yuzalar */
+    html.dark .notice { background: #161920 !important; color: var(--muted); }
+    html.dark .notice.demo { background: #2a2210 !important; color: #fcd34d; }
+    html.dark button, html.dark .btn { background: var(--card2); color: var(--text); }
+    html.dark button.primary, html.dark .btn.primary, html.dark .primary { color: #fff; }
+    html.dark .danger { background: #3b1416 !important; color: #fca5a5 !important; }
+    html.dark input, html.dark select, html.dark textarea { background: #12151b !important; color: var(--text) !important; border-color: #343a45 !important; }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #6b7280; }
+    html.dark .tag { background: var(--card2); color: #cbd2dc; }
+    html.dark .status-ok { background: #0f2e1b !important; color: #86efac !important; }
+    html.dark .status-pending { background: #2e2410 !important; color: #fcd34d !important; }
+    html.dark .thumb { background: var(--card2); color: #6b7280; }
+    html.dark .chip { background: var(--card); color: var(--text); }
+    html.dark .chip.on, html.dark .chip.active { background: var(--text); color: var(--bg); }
+    html.dark .theme-btn, html.dark .account-btn { background: var(--card) !important; color: var(--text); }
+    html.dark .appbar { background: rgba(15,17,21,.92) !important; }
+    html.dark .appbar .round { background: var(--card2) !important; color: var(--text); }
+    html.dark .tabbar { background: rgba(20,22,27,.97) !important; box-shadow: 0 -4px 16px rgba(0,0,0,.35); }
+    html.dark .tabbar a, html.dark .tabbar button { color: #8b93a1; background: transparent; }
+    html.dark .home-search input { background: var(--card) !important; }
+    html.dark .add-big { background: var(--card); border-color: #3a404b; color: var(--text); }
+    html.dark .stories .story, html.dark .sos a, html.dark .row-link, html.dark .install-card,
+    html.dark .news-list, html.dark .pcard, html.dark .icon-btn, html.dark .mini-acc, html.dark .other-app,
+    html.dark .role, html.dark .about-banner, html.dark .hero, html.dark .home-hero, html.dark .app-hero, html.dark .about-hero { background: var(--card) !important; color: var(--text); }
+    html.dark .news:active { background: var(--card2); }
+    html.dark .news .nimg, html.dark .pimg, html.dark .sheet .pimg img { background: var(--card2) !important; color: #4b5260 !important; }
+    html.dark .empty .ico { background: var(--card2) !important; }
+    html.dark .pfav { background: rgba(26,29,36,.9) !important; }
+    html.dark .icon-btn.on { background: #3a1420 !important; }
+    html.dark .shop-tools select { background: var(--card); }
+    html.dark .sheet { background: var(--card) !important; }
+    html.dark .sheet-close { background: rgba(26,29,36,.92) !important; color: var(--text) !important; }
+    html.dark .rform, html.dark .fact { background: #161920 !important; }
+    html.dark .role.on { background: #241a3d !important; }
+    html.dark .steps span { background: #2c313a !important; }
+    html.dark .google-btn { background: #fff !important; color: #1f1f1f !important; }
+    html.dark .offline-bar { background: #2e2410; color: #fcd34d; }
+    html.dark .reason { background: var(--card2); }
+    html.dark .reason.on { background: #33200f; color: #fdba74; }
+
+    /* to‘q rangda yozilgan matnlar */
+    html.dark .pprice strong, html.dark .order-pop .price { color: var(--text) !important; }
+    html.dark .ptitle { color: #d4d8df !important; }
+    html.dark .tour-card p { color: #c3c9d3; }
+    html.dark .starpick button { background: none !important; color: #4b5260; }
+    html.dark .starpick button.on { color: #fbbf24; }
+    html.dark .ride-row .dot { border-color: var(--text) !important; }
+    html.dark .ride-state .spinner { border-color: #2c313a !important; border-top-color: var(--text) !important; }
+    html.dark .tabbar .on, html.dark .tabbar .active { color: var(--text); }
+
+    /* xizmat plitkalari (bosh sahifa) — yorqinligi pasaytiriladi */
+    html.dark .svc { filter: brightness(.88) saturate(.95); }
+    html.dark .svc:not(.taxi):not(.shop) { background: var(--card) !important; color: var(--text); }
+
+    /* taksi */
+    html.dark .ride-sheet { background: var(--card) !important; box-shadow: 0 -6px 24px rgba(0,0,0,.5) !important; }
+    html.dark .ride-sheet .grab { background: #3a404b !important; }
+    html.dark .ride-row .pick, html.dark .opt, html.dark .ride-info .tag, html.dark .ride-cta.red { background: var(--card2) !important; color: var(--text) !important; }
+    html.dark .ride-cta.red { color: #f87171 !important; }
+    html.dark .stepper button { background: var(--card) !important; }
+    html.dark .ride-cta:disabled { background: #2a2e36 !important; color: #6b7280 !important; }
+    html.dark .ride-fab { background: var(--card) !important; color: var(--text) !important; }
+    html.dark .ride-driver { background: #161920 !important; }
+    html.dark .driver-panel { background: #2a2408 !important; }
+    html.dark .driver-panel.on, html.dark .order-card.active { background: #0f2a1a !important; }
+    html.dark .order-card, html.dark .order-pop { background: var(--card) !important; }
+    html.dark .order-pop .bar { background: var(--card2) !important; }
+    html.dark .taxi-map { background: #1c2027 !important; }
+    html.dark .taxi-map .leaflet-control-layers, html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip,
+    html.dark .leaflet-bar a { background: var(--card) !important; color: var(--text) !important; }
+    html.dark body.taxi-page { --accent: #fff; }
+
+    /* yordamchi va tanishtiruv */
+    html.dark .bot-hint, html.dark .msg.bot, html.dark .bot-head, html.dark .bot-chips, html.dark .bot-input,
+    html.dark .tour-card, html.dark .tour-bubble, html.dark .tour-bubble::before { background: var(--card) !important; color: var(--text); }
+    html.dark .bot-sheet, html.dark .bot-panel .bot-sheet { background: #13161b !important; }
+    html.dark .msg-acts button { background: var(--card); border-color: #3b4a7a; color: #93c5fd; }
+    html.dark .bot-chips button { background: #1e2547; color: #c7d2fe; }
+    html.dark .tour-bubble p { color: #c3c9d3; }
+    html.dark .bot-fab { background: radial-gradient(circle at 50% 62%, #2a3140 0 48%, rgba(42,49,64,.75) 62%, rgba(42,49,64,0) 72%) !important; }
+    html.dark .cp-avatar { background: linear-gradient(#1e3a5f, #14352a); }
+    html.dark .tour-card .pic { background: radial-gradient(circle at 50% 40%, #1e3a5f, #14352a 70%); }
   </style>
 </head>
 
@@ -1287,6 +1397,7 @@
     <button type="button" class="round" id="appBack" aria-label="Orqaga" onclick="goBack()"><svg class="i"><use href="#i-back"/></svg></button>
     <span class="badge" id="appIcon"></span>
     <div class="titles"><strong id="appTitle"></strong><span id="appSub"></span></div>
+    <button type="button" class="round" data-theme-btn onclick="toggleTheme()" aria-label="Tun rejimi">🌙</button>
     <button type="button" class="round" id="appAccount" aria-label="Mening hisobim" onclick="go('account')"></button>
   </div>
 </div>
@@ -1297,6 +1408,7 @@
       <h1>Vaxshivor</h1>
       <p class="subtitle">Qishloq portali</p>
     </div>
+    <button type="button" class="theme-btn" data-theme-btn onclick="event.stopPropagation(); toggleTheme()" aria-label="Tun rejimi">🌙</button>
     <button id="accountBtn" class="account-btn" type="button" onclick="event.stopPropagation(); go('account')">👤 Kirish</button>
   </header>
 
@@ -1695,6 +1807,7 @@
           <button type="button" class="primary" onclick="go('add')">➕ E’lon qo‘shish</button>
           <button type="button" id="editProfileBtn" onclick="go('register')">✏️ Profilni tahrirlash</button>
           <button type="button" id="soundToggle" onclick="toggleIntroSound()"></button>
+          <button type="button" id="themeToggle" onclick="toggleTheme()"></button>
           <button type="button" onclick="signOut()">Chiqish</button>
         </div>
       </div>
@@ -3925,6 +4038,27 @@
     go(wasNew ? "home" : "account");
   });
 
+  // ---------- Tun / kun rejimi ----------
+  const isDark = () => document.documentElement.classList.contains("dark");
+  function paintThemeButtons() {
+    const d = isDark();
+    document.querySelectorAll("[data-theme-btn]").forEach(b => { b.textContent = d ? "☀️" : "🌙"; b.setAttribute("aria-label", d ? "Kun rejimi" : "Tun rejimi"); });
+    const t = document.getElementById("themeToggle");
+    if (t) t.textContent = d ? "☀️ Kun rejimiga o‘tish" : "🌙 Tun rejimiga o‘tish";
+    document.querySelector('meta[name="theme-color"]').content = d ? "#0f1115" : "#f2f3f5";
+  }
+  function setTheme(dark, save = true) {
+    document.documentElement.classList.add("theme-anim");
+    document.documentElement.classList.toggle("dark", dark);
+    if (save) try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    paintThemeButtons();
+    setTimeout(() => document.documentElement.classList.remove("theme-anim"), 400);
+  }
+  function toggleTheme() { setTheme(!isDark()); }
+  // Foydalanuvchi o‘zi tanlamagan bo‘lsa, telefon rejimi o‘zgarganda ilova ham o‘zgaradi.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", e => { if (!stored(localStorage, "theme")) setTheme(e.matches, false); });
+  paintThemeButtons();
+
   // ---------- Kirish ovozini yoqish/o‘chirish ----------
   function syncSoundToggle() {
     const off = stored(localStorage, "introSound") === "off";
@@ -4669,7 +4803,9 @@
     { cat: "Suhbat", q: "Rahmat", k: ["rahmat", "raxmat", "tashakkur", "spasibo", "ofarin", "zor"],
       a: "Arzimaydi! Yana savolingiz bo‘lsa, bemalol so‘rang 😊" },
     { cat: "Suhbat", q: "Salom", k: ["salom", "assalom", "privet", "hayrli", "xayrli"],
-      a: "Va alaykum assalom! Men Cho‘pon. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing." }
+      a: "Va alaykum assalom! Men Cho‘pon. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing." },
+    { cat: "Ilova", q: "Tun rejimini qanday yoqaman?", k: ["tun", "qora", "qorong", "kun rejim", "dark", "rang", "mavzu", "tema"],
+      a: "Bosh sahifaning tepasidagi 🌙 tugmasini bosing — ilova qorong‘i (tun) rangga o‘tadi. Kun rejimiga qaytish uchun ☀️ tugmasini bosing. Bu tugma har bir bo‘limning tepasida va «Mening hisobim» sahifasida ham bor.", acts: [["Mening hisobim", "account"]] }
   ];
 
   // ---------- Ovoz: Cho‘pon gapiradi ----------
@@ -4692,7 +4828,7 @@
   const plain = t => String(t).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/[«»]/g, "").replace(/\s+/g, " ").trim();
   // Tabiiy o‘zbekcha ovoz yozuvlari (NeuronAI, «Jasur» ovozi): vaxshivor/voice/<id>.mp3.
   // Ro‘yxatdagi yozuv bo‘lsa o‘sha ijro etiladi, bo‘lmasa telefon ovozi o‘qiydi.
-  const VOICE_CLIPS = new Set(["salom-davomi","ism-davron","ism-aziz","ism-akmal","ism-alisher","ism-anvar","ism-bahodir","ism-bekzod","ism-botir","ism-doniyor","ism-dilshod","ism-eldor","ism-farrux","ism-farhod","ism-jahongir","ism-jamshid","ism-jasur","ism-javlon","ism-kamol","ism-laziz","ism-mansur","ism-muhammad","ism-nodir","ism-odil","ism-otabek","ism-rustam","ism-sardor","ism-sanjar","ism-sherzod","ism-shoxrux","ism-temur","ism-ulugbek","ism-umid","ism-xurshid","ism-zafar","ism-abdulla","ism-ilhom","ism-islom","ism-ibrohim","ism-hasan","ism-husan","ism-behruz","ism-asror","ism-shahzod","ism-sirojiddin","ism-azamat","ism-dilnoza","ism-gulnora","ism-madina","ism-malika","ism-nilufar","ism-nigora","ism-shahnoza","ism-zarina","ism-feruza","ism-gulchehra","ism-mohira","ism-sevara","ism-kamola","ism-dildora","ism-mahliyo","ism-nodira","ism-munisa","ism-sabina","ism-zuhra","ism-gulshan","ism-barno","ism-lola","ism-iroda","ism-shoira","ism-muxlisa","ism-yulduz","ism-oydin","ism-mavluda","ism-saida","ism-hulkar","barcha","faq-1","faq-2","faq-3","faq-4","faq-5","faq-6","faq-7","faq-8","faq-9","faq-10","faq-11","faq-12","faq-13","faq-14","faq-15","faq-16","faq-17","faq-18","faq-19","faq-20","faq-21","faq-22","faq-23","faq-24","faq-25","faq-26","faq-27","faq-28","faq-29","faq-30","faq-31","faq-32","faq-33","faq-34","salom","tour-1","tour-2","tour-3","tour-4","tour-5","tour-6","tour-7","tour-8","tour-9","tushunmadim"]);
+  const VOICE_CLIPS = new Set(["salom-davomi","ism-davron","ism-aziz","ism-akmal","ism-alisher","ism-anvar","ism-bahodir","ism-bekzod","ism-botir","ism-doniyor","ism-dilshod","ism-eldor","ism-farrux","ism-farhod","ism-jahongir","ism-jamshid","ism-jasur","ism-javlon","ism-kamol","ism-laziz","ism-mansur","ism-muhammad","ism-nodir","ism-odil","ism-otabek","ism-rustam","ism-sardor","ism-sanjar","ism-sherzod","ism-shoxrux","ism-temur","ism-ulugbek","ism-umid","ism-xurshid","ism-zafar","ism-abdulla","ism-ilhom","ism-islom","ism-ibrohim","ism-hasan","ism-husan","ism-behruz","ism-asror","ism-shahzod","ism-sirojiddin","ism-azamat","ism-dilnoza","ism-gulnora","ism-madina","ism-malika","ism-nilufar","ism-nigora","ism-shahnoza","ism-zarina","ism-feruza","ism-gulchehra","ism-mohira","ism-sevara","ism-kamola","ism-dildora","ism-mahliyo","ism-nodira","ism-munisa","ism-sabina","ism-zuhra","ism-gulshan","ism-barno","ism-lola","ism-iroda","ism-shoira","ism-muxlisa","ism-yulduz","ism-oydin","ism-mavluda","ism-saida","ism-hulkar","barcha","faq-1","faq-2","faq-3","faq-4","faq-5","faq-6","faq-7","faq-8","faq-9","faq-10","faq-11","faq-12","faq-13","faq-14","faq-15","faq-16","faq-17","faq-18","faq-19","faq-20","faq-21","faq-22","faq-23","faq-24","faq-25","faq-26","faq-27","faq-28","faq-29","faq-30","faq-31","faq-32","faq-33","faq-34","faq-35","salom","tour-1","tour-2","tour-3","tour-4","tour-5","tour-6","tour-7","tour-8","tour-9","tushunmadim"]);
   let clipPlayer = null;
   // Ismli salomlashish: «Assalomu alaykum, <ism>!» yozuvlari (voice/ism-<ism>.mp3) va davomi (salom-davomi.mp3).
   const NAME_CLIPS = new Set(["davron","aziz","akmal","alisher","anvar","bahodir","bekzod","botir","doniyor","dilshod","eldor","farrux","farhod","jahongir","jamshid","jasur","javlon","kamol","laziz","mansur","muhammad","nodir","odil","otabek","rustam","sardor","sanjar","sherzod","shoxrux","temur","ulugbek","umid","xurshid","zafar","abdulla","ilhom","islom","ibrohim","hasan","husan","behruz","asror","shahzod","sirojiddin","azamat","dilnoza","gulnora","madina","malika","nilufar","nigora","shahnoza","zarina","feruza","gulchehra","mohira","sevara","kamola","dildora","mahliyo","nodira","munisa","sabina","zuhra","gulshan","barno","lola","iroda","shoira","muxlisa","yulduz","oydin","mavluda","saida","hulkar"]);
