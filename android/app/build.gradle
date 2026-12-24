@@ -1,0 +1,70 @@
+plugins {
+    id "com.android.application"
+}
+
+// Ilova sozlamalari: sayt manzili, nomi va ranglari.
+def twa = [
+    hostName       : "ibotovdavron.github.io",
+    launchUrl      : "/sofi-ollohyor-telegram/vaxshivor/",
+    name           : "Vaxshivor",
+    themeColor     : "#F2F3F5",
+    navigationColor: "#FFFFFF",
+    splashColor    : "#04110C"
+]
+
+// Imzo kaliti android/keystore.properties faylidan o'qiladi (u GitHub'ga yuklanmaydi).
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace "uz.vaxshivor.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "uz.vaxshivor.app"
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+
+        manifestPlaceholders = [
+            hostName       : twa.hostName,
+            defaultUrl     : "https://" + twa.hostName + twa.launchUrl,
+            launcherName   : twa.name
+        ]
+        resValue "string", "appName", twa.name
+        resValue "string", "assetStatements", ('[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://' + twa.hostName + '"}}]').replace('"', '\\"')
+        resValue "color", "colorPrimary", twa.themeColor
+        resValue "color", "navigationColor", twa.navigationColor
+        resValue "color", "backgroundColor", twa.splashColor
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile rootProject.file(keystoreProps["storeFile"])
+                storePassword keystoreProps["storePassword"]
+                keyAlias keystoreProps["keyAlias"]
+                keyPassword keystoreProps["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystoreFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+    implementation "com.google.androidbrowserhelper:locationdelegation:1.1.1"
+}

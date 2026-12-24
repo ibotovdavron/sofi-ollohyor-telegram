@@ -30,23 +30,25 @@ Ilovaning o'zida Google talab qiladigan narsalar bor:
 2. **Shaxsiy (Personal)** hisob turini tanlang, 25 $ to'lang (bir martalik, xalqaro karta bilan).
 3. Pasport bilan shaxsingizni tasdiqlang. Bu bir necha kun olishi mumkin.
 
-## 2-qadam. Ilova faylini (.aab) yasash
+## 2-qadam. Ilova fayli (.aab) — tayyor
 
-1. https://www.pwabuilder.com saytini oching.
-2. Manzilni kiriting: `https://ibotovdavron.github.io/sofi-ollohyor-telegram/vaxshivor/` → **Start**.
-3. **Package for stores** → **Android** → **Google Play** → **Generate Package** oynasida:
-   - **Package ID:** `uz.vaxshivor.app`
-   - **App name:** `Vaxshivor`
-   - **Launcher name:** `Vaxshivor`
-   - **Display mode:** `Standalone`
-   - **Status bar / Nav bar color:** `#F2F3F5`
-   - **Signing key:** `Create new` (ism, tashkilot va parollarni o'zingiz to'ldirasiz)
-4. **Download** bosing. Zip fayl ichida bo'ladi:
-   - `*.aab` — Play Console'ga yuklanadigan fayl;
-   - `signing.keystore` va `signing-key-info.txt` — imzo kaliti va uning parollari;
-   - `assetlinks.json` — ilova bilan saytni bog'lash fayli.
+Ilova fayli shu repozitoriydagi `android/` papkasidan yig'ilgan va imzolangan:
 
-> ⚠️ **`signing.keystore` va `signing-key-info.txt` fayllarini xavfsiz joyda saqlang** (masalan, Google Drive'ning shaxsiy papkasida va fleshkada). Ular yo'qolsa, ilovani yangilash qiyinlashadi. Hech kimga yubormang va GitHub'ga yuklamang.
+| Fayl | Nima uchun |
+|---|---|
+| `Vaxshivor-1.0.0.aab` | Play Console'ga yuklanadigan fayl |
+| `Vaxshivor-1.0.0.apk` | Play'siz, telefonga to'g'ridan-to'g'ri o'rnatib sinash uchun |
+| `vaxshivor-upload.keystore` | Imzo kaliti |
+| `vaxshivor-kalit-malumoti.txt` | Kalit paroli va barmoq izi |
+
+- **Package ID:** `uz.vaxshivor.app`, **versiya:** 1.0.0 (versionCode 1), **targetSdk:** 35 (Android 15)
+- **Ruxsatlar:** faqat joylashuv (taksi xaritasi uchun, ilova ochiq turganda)
+- **Imzo kalitining SHA-256 barmoq izi:**
+  `84:21:A5:04:27:2B:02:BA:9D:F9:3E:A0:78:57:17:F0:B3:C0:8D:AF:6D:15:51:0E:3C:60:36:40:99:74:51:DB`
+
+> ⚠️ **`vaxshivor-upload.keystore` va `vaxshivor-kalit-malumoti.txt` fayllarini xavfsiz joyda saqlang** (Google Drive'ning shaxsiy papkasi va fleshka). Ular GitHub'da yo'q. Hech kimga yubormang. Play Console'da **Google Play App Signing** yoqilgan bo'lsa (yangi ilovalarda odatiy), kalit yo'qolganda uni Play Console orqali almashtirish mumkin.
+
+Play Console ilova yaratishda **"Use Google-generated key"** (Google Play App Signing) variantini tanlang.
 
 ## 3-qadam. Ilova bilan saytni bog'lash (Digital Asset Links)
 
@@ -55,8 +57,8 @@ Busiz ilova tepasida brauzer manzil qatori ko'rinib turadi.
 Fayl domenning eng ildizida turishi kerak: `https://ibotovdavron.github.io/.well-known/assetlinks.json`. Buning uchun GitHub'da **`ibotovdavron.github.io`** nomli alohida repozitoriy kerak bo'ladi.
 
 1. Play Console'da ilovani yaratgach: **Test and release → App integrity → App signing** bo'limidan **SHA-256 certificate fingerprint**ni nusxalang (bu Google Play imzo kaliti).
-2. PWABuilder bergan `signing-key-info.txt` faylidagi SHA-256 barmoq izini ham oling.
-3. Ikkala barmoq izini yuboring: men `ibotovdavron.github.io` repozitoriysini ochishni taklif qilaman va faylni joylab beraman. Shablon shu papkadagi `assetlinks.json`da.
+2. Shu barmoq izini menga yuboring. Yuklash kalitining barmoq izi `assetlinks.json` faylida allaqachon yozilgan, Google'niki qo'shiladi.
+3. Men `ibotovdavron.github.io` repozitoriysini ochishni taklif qilaman va faylni joylab beraman.
 
 ## 4-qadam. Play Console'da ilova yaratish
 
@@ -164,7 +166,19 @@ E’lon berish bepul. Ilovada reklama yo‘q.
 
 ## Keyinroq ilovani yangilash
 
-Sayt yangilanganda ilova ham o'zi yangilanadi: ichida sayt ochiladi, qayta yuklash shart emas. Faqat ilova nomi, belgisi yoki ruxsatlari o'zgarsa, PWABuilder'da **o'sha imzo kaliti bilan** yangi `.aab` yasab, versiya raqamini oshirib yuklash kerak.
+Sayt yangilanganda ilova ham o'zi yangilanadi: ichida sayt ochiladi, Play'ga qayta yuklash shart emas.
+
+Faqat ilova nomi, belgisi yoki ruxsatlari o'zgarsa, yangi `.aab` kerak:
+1. `android/app/build.gradle` faylida `versionCode`ni bittaga, `versionName`ni ham oshiring.
+2. `android/keystore.properties` faylini yarating (u GitHub'ga yuklanmaydi):
+   ```
+   storeFile=/yo'l/vaxshivor-upload.keystore
+   storePassword=PAROL
+   keyAlias=vaxshivor
+   keyPassword=PAROL
+   ```
+3. Android SDK o'rnatilgan kompyuterda `android/` papkasida: `gradle bundleRelease`.
+   Tayyor fayl: `android/app/build/outputs/bundle/release/app-release.aab`.
 
 ## Bilish kerak bo'lgan cheklov
 

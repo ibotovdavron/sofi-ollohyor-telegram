@@ -1,0 +1,8 @@
+# Imzo kaliti va uning parollari hech qachon GitHub'ga yuklanmaydi.
+*.keystore
+*.jks
+keystore.properties
+local.properties
+.gradle/
+build/
+app/build/
