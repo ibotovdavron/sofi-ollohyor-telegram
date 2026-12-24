@@ -1,0 +1,29 @@
+# Supabase bepul loyihasi bir hafta so'rov kelmasa to'xtab qoladi.
+# Bu ish har 3 kunda bazaga bitta kichik so'rov yuborib, Vaxshivor loyihasini faol saqlaydi.
+name: Supabase faol saqlash
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bazaga so'rov yuborish
+        env:
+          SUPABASE_URL: https://majnijwkbwfxljtvptvu.supabase.co
+          # Ochiq (publishable) kalit — u saytning o'zida ham bor, maxfiy emas.
+          SUPABASE_KEY: sb_publishable_eeLmq9haeF2faY1_WBskWA_lSx7SM6i
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/listings?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY")
+          echo "Javob kodi: $code"
+          if [ "$code" != "200" ]; then
+            echo "::warning::Supabase javob bermadi ($code). Loyiha to'xtatilgan bo'lishi mumkin — Supabase panelida tekshiring."
+            exit 1
+          fi
