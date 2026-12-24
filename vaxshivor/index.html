@@ -310,6 +310,7 @@
               <span class="txt"><small>Qayerga</small><input id="toText" aria-label="Qayerga" list="taxiPlaces" maxlength="80" placeholder="Qayerga boramiz?" autocomplete="off"></span>
               <button type="button" class="pick" id="toPick">Xaritadan</button>
             </div>
+            <p id="rideStatus" class="ride-note" role="status"></p>
             <div id="rideOpts" class="ride-opts">
               <div class="opt">
                 <div class="stepper"><span class="lbl"><svg class="i ii" aria-hidden="true"><use href="#i-users"/></svg></span><button type="button" id="seatMinus" aria-label="Kamaytirish">−</button><b id="seatCount">1</b><button type="button" id="seatPlus" aria-label="Ko‘paytirish">+</button></div>
@@ -324,7 +325,6 @@
             <div class="ride-info" id="rideInfo"></div>
             <button type="button" id="toConfirm" class="ride-cta hidden"><svg class="i ii" aria-hidden="true"><use href="#i-check"/></svg> Shu manzilni tanlash</button>
             <button type="button" id="rideOrder" class="ride-cta">Taksi chaqirish</button>
-            <p id="rideStatus" class="time" role="status"></p>
           </div>
           <div id="rideActive" class="hidden"></div>
         </div>
@@ -1833,10 +1833,15 @@
           stopSharing();
           status.textContent = "Joylashuvga ruxsat berilmadi. Telefon sozlamalaridan ruxsat bering.";
         } else {
-          status.textContent = "Joylashuv aniqlanmadi. GPS yoqilganini tekshiring.";
+          if (!lastPos) status.textContent = LOCATION_FAILED.replace(" yoki xaritani qo‘lda suring", "");
         }
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+    );
+    // GPS uyg‘onguncha tarmoq bo‘yicha joylashuv ham yetadi.
+    navigator.geolocation.getCurrentPosition(
+      pos => { if (sharing && !lastPos) { lastPos = { lat: pos.coords.latitude, lng: pos.coords.longitude }; sendPosition(); } },
+      () => {}, { enableHighAccuracy: false, maximumAge: 60000, timeout: 15000 }
     );
     shareBeat = setInterval(() => { if (lastPos && Date.now() - lastSent > 25000) sendPosition(); }, 30000);
     startDriverOrders();
@@ -1967,20 +1972,34 @@
   }
 
   // Qo‘lda yozilgan manzilning xaritadagi o‘rnini topamiz (narx hisoblash uchun).
+  // Avval Surxondaryo ichidan, topilmasa butun O‘zbekistondan qidiriladi.
+  const SURXON_BOX = "&viewbox=66.4,39.1,68.6,37.1&bounded=1";
+  async function searchPlace(text) {
+    for (const area of [SURXON_BOX, ""]) {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=uz&accept-language=uz${area}&q=${encodeURIComponent(text)}`);
+      if (!res.ok) throw new Error("search " + res.status);
+      const hits = (await res.json()).map(h => ({ lat: Number(h.lat), lng: Number(h.lon) }));
+      if (hits.length) return hits;
+    }
+    return [];
+  }
+
   let toGeoTimer = null;
   function geocodeTypedDestination(text) {
     clearTimeout(toGeoTimer);
     toGeoTimer = setTimeout(async () => {
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=uz&accept-language=uz&q=${encodeURIComponent(text)}`);
-        if (!res.ok) return;
-        const hits = (await res.json()).map(h => ({ lat: Number(h.lat), lng: Number(h.lon) }));
-        if (!hits.length || !rideTo || rideTo.text !== text || rideTo.lat != null) return;
-        // Bir nechta natija bo‘lsa, yo‘lovchiga eng yaqinini olamiz.
-        const best = rideFrom ? hits.sort((a, b) => kmBetween(rideFrom, a) - kmBetween(rideFrom, b))[0] : hits[0];
-        rideTo = { ...best, text };
-        requestQuote();
-      } catch (e) {}
+      const current = () => rideTo && rideTo.text === text && rideTo.lat == null;
+      const status = document.getElementById("rideStatus");
+      let hits;
+      try { hits = await searchPlace(text); }
+      catch (e) { if (current()) status.textContent = "Manzilni qidirib bo‘lmadi. «Xaritadan» tugmasi bilan joyni o‘zingiz ko‘rsating."; return; }
+      if (!current()) return;
+      if (!hits.length) { status.textContent = `«${text}» xaritadan topilmadi. «Xaritadan» tugmasini bosib joyni ko‘rsating yoki shu holda buyurtma bering — haydovchi qo‘ng‘iroq qiladi.`; return; }
+      status.textContent = "";
+      // Bir nechta natija bo‘lsa, yo‘lovchiga eng yaqinini olamiz.
+      const best = rideFrom ? hits.sort((a, b) => kmBetween(rideFrom, a) - kmBetween(rideFrom, b))[0] : hits[0];
+      rideTo = { ...best, text };
+      requestQuote();
     }, 900);
   }
 
@@ -2085,25 +2104,46 @@
     }, 700);
   }
 
+  // Telefon joylashuvi: tarmoq (tez, uy ichida ham) va GPS (aniq) birga so‘raladi. Ikkalasi ham topolmasa — xato.
+  function findPosition(onFound, onFail) {
+    let waiting = 2, precise = false, denied = false, found = false;
+    const ask = high => navigator.geolocation.getCurrentPosition(
+      pos => { waiting--; found = true; if (high) precise = true; if (high || !precise) onFound(pos); },
+      err => { waiting--; if (err.code === 1) denied = true; if (!waiting && !found) onFail(denied); },
+      high ? { enableHighAccuracy: true, timeout: 25000, maximumAge: 10000 } : { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }
+    );
+    ask(false); ask(true);
+  }
+
+  const LOCATION_DENIED = "Joylashuvga ruxsat berilmagan. Telefon sozlamalari → Ilovalar → Vaxshivor (yoki Chrome) → Ruxsatlar → Joylashuv’ni yoqing. Hozircha xaritani qo‘lda suring.";
+  const LOCATION_FAILED = "Joylashuv topilmadi. Telefonda «Joylashuv» (GPS) yoqilganini tekshiring yoki xaritani qo‘lda suring.";
+  let rideDrags = 0;        // foydalanuvchi xaritani o‘zi surgan bo‘lsa, kechikkan GPS uni qaytarib yubormaydi
+
   function locateMe(quiet) {
-    if (!navigator.geolocation || !taxiMap) return;
-    const fab = document.getElementById("rideLocate");
+    if (!taxiMap) return;
+    const status = document.getElementById("rideStatus");
+    if (!navigator.geolocation) { if (!quiet) toast("Bu qurilmada joylashuvni aniqlab bo‘lmaydi. Xaritani qo‘lda suring."); return; }
+    const fab = document.getElementById("rideLocate"), drags = rideDrags;
     fab.classList.add("busy");
-    navigator.geolocation.getCurrentPosition(
+    if (!quiet) status.textContent = "Joylashuvingiz aniqlanmoqda...";
+    findPosition(
       pos => {
         fab.classList.remove("busy");
-        const here = [pos.coords.latitude, pos.coords.longitude];
+        const here = [pos.coords.latitude, pos.coords.longitude], off = Math.round(pos.coords.accuracy || 0);
         if (meMarker) meMarker.setLatLng(here);
         else meMarker = L.marker(here, { icon: L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me-dot"></div>' }), interactive: false, keyboard: false, title: "Siz turgan joy" }).addTo(taxiMap);
-        if (!(myOrder && ORDER_OPEN.includes(myOrder.status))) { rideUserMoved = true; taxiMap.setView(here, 16); }
+        if (myOrder && ORDER_OPEN.includes(myOrder.status)) return;
+        status.textContent = off > 300 ? `Joylashuv taxminiy (±${off >= 1000 ? (off / 1000).toFixed(1) + " km" : off + " m"}). Belgini aniq joyingizga suring.` : "";
+        if (drags !== rideDrags || rideMode !== "from") return;
+        rideUserMoved = true;
+        taxiMap.setView(here, off > 1500 ? 14 : 16);
       },
-      err => {
+      denied => {
         fab.classList.remove("busy");
-        if (!quiet) document.getElementById("rideStatus").textContent = err.code === 1
-          ? "Joylashuvga ruxsat berilmadi. Belgini xaritada qo‘lda suring."
-          : "Joylashuv aniqlanmadi. GPS yoqilganini tekshiring.";
-      },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+        if (myOrder && ORDER_OPEN.includes(myOrder.status)) return;
+        status.textContent = denied ? LOCATION_DENIED : LOCATION_FAILED;
+        if (!quiet) toast(denied ? LOCATION_DENIED : LOCATION_FAILED);
+      }
     );
   }
 
@@ -2112,15 +2152,18 @@
     rideReady = true;
     document.getElementById("ridePin").classList.remove("hidden");
     taxiMap.on("movestart", () => document.getElementById("ridePin").classList.add("moving"));
-    taxiMap.on("dragstart", () => { rideUserMoved = true; });
+    taxiMap.on("dragstart", () => { rideUserMoved = true; rideDrags++; });
     taxiMap.on("moveend", onRideMoveEnd);
     setRideMode("from");
     onRideMoveEnd();
-    // Ruxsat avval berilgan bo‘lsa, darhol foydalanuvchi turgan joyni ko‘rsatamiz.
-    navigator.permissions?.query({ name: "geolocation" }).then(p => { if (p.state === "granted") locateMe(true); }).catch(() => {});
+    // Taksi bo‘limi ochilganda yo‘lovchi turgan joy o‘zi topiladi (ruxsat birinchi marta shu yerda so‘raladi).
+    locateMe(true);
   }
 
-  document.getElementById("rideLocate").addEventListener("click", () => locateMe(false));
+  document.getElementById("rideLocate").addEventListener("click", () => {
+    if (rideMode === "to") setRideMode("from");
+    locateMe(false);
+  });
   document.getElementById("rowFrom").addEventListener("click", () => {
     if (rideMode === "to") { setRideMode("from"); if (rideFrom) taxiMap?.setView([rideFrom.lat, rideFrom.lng], taxiMap.getZoom(), { animate: false }); }
   });
@@ -2131,6 +2174,8 @@
     rideTo = typed ? { lat: null, lng: null, text: typed } : null;
     if (rideMode === "to") setRideMode("from");
     requestQuote();
+    clearTimeout(toGeoTimer);
+    document.getElementById("rideStatus").textContent = "";
     if (typed.length >= 3) geocodeTypedDestination(typed);
   });
   document.getElementById("toConfirm").addEventListener("click", () => {
