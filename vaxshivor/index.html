@@ -1113,7 +1113,7 @@
     .tour-btns button { flex: 1; padding: 14px; border-radius: 16px; font-size: 16px; text-align: center; }
     .tour-btns .go { background: #16a34a; color: #fff; }
     .tour-skip { position: absolute; right: 14px; top: calc(14px + env(safe-area-inset-top)); background: rgba(255,255,255,.18); color: #fff; font-size: 14px; padding: 8px 12px; border-radius: 999px; }
-    /* ---- Cho'pon robotining harakatlari ---- */
+    /* ---- Dehqon robotining harakatlari ---- */
     .chopon { display: block; width: 100%; height: 100%; overflow: visible; }
     .chopon .cp-all, .chopon .cp-arm-l, .chopon .cp-arm-r, .chopon .cp-head, .chopon .cp-eyes, .chopon .cp-shadow, .chopon .cp-hand-r { transform-box: view-box; }
     .chopon .cp-all { transform-origin: 100px 286px; animation: cpBreathe 2.6s ease-in-out infinite; }
@@ -1881,13 +1881,13 @@
   <linearGradient id="cpWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a2b"/><stop offset=".5" stop-color="#b07a43"/><stop offset="1" stop-color="#7a4d22"/></linearGradient>
   <filter id="cpGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs></svg>
-<button type="button" class="bot-fab" id="botFab" aria-label="Yordamchi robot Cho‘pon"></button>
+<button type="button" class="bot-fab" id="botFab" aria-label="Yordamchi robot Dehqon"></button>
 <div id="botHint" class="bot-hint hidden"></div>
 <div id="botPanel" class="bot-panel hidden" role="dialog" aria-modal="true" aria-label="Yordamchi">
   <div class="bot-sheet" onclick="event.stopPropagation()">
     <div class="bot-head">
       <span class="cp-avatar" data-chopon="head"></span>
-      <div><b>Cho‘pon — yordamchi</b><small>● Onlayn</small></div>
+      <div><b>Dehqon — yordamchi</b><small>● Onlayn</small></div>
       <button type="button" class="x" data-voice-btn onclick="setVoice(!voiceOn)" aria-label="Ovozni o‘chirish">🔊</button>
       <button type="button" class="x" id="botClose" aria-label="Yopish" style="margin-left:6px">✕</button>
     </div>
@@ -4627,7 +4627,7 @@
 
   // =================== ROBOT YORDAMCHI «VAXSHI» ===================
   // Yangi foydalanuvchini ilova bilan tanishtiradi va tayyor savollarga javob beradi.
-  const BOT_NAME = "Cho‘pon";
+  const BOT_NAME = "Dehqon";
   // Robot chizmasi (qo‘llari va ketmoni alohida harakatlanadi).
   const CHOPON_SVG = `<svg class="chopon" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 
@@ -4723,7 +4723,7 @@
 
   // Tanishtiruv qadamlari: "sel" — ekranda belgilanadigan joy (bir nechta bo‘lsa, hammasi birga).
   const TOUR = [
-    { t: "Assalomu alaykum! Men Cho‘pon", d: "Vaxshivor ilovasining yordamchisiman. Hozir sizga ilovaning har bir qismini ko‘rsatib, tushuntirib beraman." },
+    { t: "Assalomu alaykum! Men Dehqon", d: "Vaxshivor ilovasining yordamchisiman. Hozir sizga ilovaning har bir qismini ko‘rsatib, tushuntirib beraman." },
     { sel: [".home-search"], t: "Qidiruv", d: "Bu yerga nima kerakligini yozing: mahsulot, usta, taksi yoki ish. Ilova hamma bo‘limlardan qidirib beradi." },
     { sel: [".svc.taxi"], t: "Taksi", d: "Taksi chaqirish uchun shu tugmani bosing. Xaritada turgan joyingizni, keyin boradigan joyingizni tanlaysiz. Narx oldindan ko‘rinadi, haydovchi kelayotganini xaritada kuzatasiz." },
     { sel: [".svc.shop"], t: "Do‘kon", d: "Bu yerda qishloq do‘konlaridagi mahsulotlar va narxlar. Yoqqanini yurakcha bilan saqlang, sotuvchiga bir bosishda qo‘ng‘iroq qiling." },
@@ -4803,31 +4803,17 @@
     { cat: "Suhbat", q: "Rahmat", k: ["rahmat", "raxmat", "tashakkur", "spasibo", "ofarin", "zor"],
       a: "Arzimaydi! Yana savolingiz bo‘lsa, bemalol so‘rang 😊" },
     { cat: "Suhbat", q: "Salom", k: ["salom", "assalom", "privet", "hayrli", "xayrli"],
-      a: "Va alaykum assalom! Men Cho‘pon. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing." },
+      a: "Va alaykum assalom! Men Dehqon. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing." },
     { cat: "Ilova", q: "Tun rejimini qanday yoqaman?", k: ["tun", "qora", "qorong", "kun rejim", "dark", "rang", "mavzu", "tema"],
       a: "Bosh sahifaning tepasidagi 🌙 tugmasini bosing — ilova qorong‘i (tun) rangga o‘tadi. Kun rejimiga qaytish uchun ☀️ tugmasini bosing. Bu tugma har bir bo‘limning tepasida va «Mening hisobim» sahifasida ham bor.", acts: [["Mening hisobim", "account"]] }
   ];
 
-  // ---------- Ovoz: Cho‘pon gapiradi ----------
-  // Telefonning o‘zidagi matnni ovozga aylantirish ishlatiladi. O‘zbekcha ovoz bo‘lmasa, unga yaqin ovoz (turkcha) tanlanadi.
+  // ---------- Ovoz: Dehqon gapiradi ----------
+  // Faqat tayyor yozuvlar ijro etiladi (NeuronAI, «Jasur» ovozi). Telefonning sun’iy ovozi ishlatilmaydi.
   let voiceOn = true;
   try { voiceOn = localStorage.getItem("botVoice") !== "off"; } catch (e) {}
-  let pickedVoice = null;
-  function pickVoice() {
-    const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-    for (const lang of ["uz", "tr", "az", "kk"]) {
-      const v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith(lang));
-      if (v) return v;
-    }
-    return null;
-  }
-  if (window.speechSynthesis) {
-    pickedVoice = pickVoice();
-    speechSynthesis.onvoiceschanged = () => { pickedVoice = pickVoice(); };
-  }
-  const plain = t => String(t).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/[«»]/g, "").replace(/\s+/g, " ").trim();
   // Tabiiy o‘zbekcha ovoz yozuvlari (NeuronAI, «Jasur» ovozi): vaxshivor/voice/<id>.mp3.
-  // Ro‘yxatdagi yozuv bo‘lsa o‘sha ijro etiladi, bo‘lmasa telefon ovozi o‘qiydi.
+  // Ro‘yxatda yozuvi yo‘q javob ovozsiz, faqat yozma chiqadi.
   const VOICE_CLIPS = new Set(["salom-davomi","ism-davron","ism-aziz","ism-akmal","ism-alisher","ism-anvar","ism-bahodir","ism-bekzod","ism-botir","ism-doniyor","ism-dilshod","ism-eldor","ism-farrux","ism-farhod","ism-jahongir","ism-jamshid","ism-jasur","ism-javlon","ism-kamol","ism-laziz","ism-mansur","ism-muhammad","ism-nodir","ism-odil","ism-otabek","ism-rustam","ism-sardor","ism-sanjar","ism-sherzod","ism-shoxrux","ism-temur","ism-ulugbek","ism-umid","ism-xurshid","ism-zafar","ism-abdulla","ism-ilhom","ism-islom","ism-ibrohim","ism-hasan","ism-husan","ism-behruz","ism-asror","ism-shahzod","ism-sirojiddin","ism-azamat","ism-dilnoza","ism-gulnora","ism-madina","ism-malika","ism-nilufar","ism-nigora","ism-shahnoza","ism-zarina","ism-feruza","ism-gulchehra","ism-mohira","ism-sevara","ism-kamola","ism-dildora","ism-mahliyo","ism-nodira","ism-munisa","ism-sabina","ism-zuhra","ism-gulshan","ism-barno","ism-lola","ism-iroda","ism-shoira","ism-muxlisa","ism-yulduz","ism-oydin","ism-mavluda","ism-saida","ism-hulkar","barcha","faq-1","faq-2","faq-3","faq-4","faq-5","faq-6","faq-7","faq-8","faq-9","faq-10","faq-11","faq-12","faq-13","faq-14","faq-15","faq-16","faq-17","faq-18","faq-19","faq-20","faq-21","faq-22","faq-23","faq-24","faq-25","faq-26","faq-27","faq-28","faq-29","faq-30","faq-31","faq-32","faq-33","faq-34","faq-35","salom","tour-1","tour-2","tour-3","tour-4","tour-5","tour-6","tour-7","tour-8","tour-9","tushunmadim"]);
   let clipPlayer = null;
   // Ismli salomlashish: «Assalomu alaykum, <ism>!» yozuvlari (voice/ism-<ism>.mp3) va davomi (salom-davomi.mp3).
@@ -4839,41 +4825,32 @@
     return null;
   }
 
-  function speak(text, onEnd, clipId) {
-    if (typeof onEnd === "string") { clipId = onEnd; onEnd = null; }
-    if (!voiceOn) { onEnd?.(); return; }
+  // clips — bitta yozuv id’si yoki ketma-ket ijro etiladigan id’lar ro‘yxati.
+  function speak(clips) {
     stopSpeaking();
-    const svg = document.querySelector(".tour .chopon") || document.querySelector("#botFab .chopon");
-    const queue = Array.isArray(clipId) ? clipId.slice() : null;
-    if (queue) clipId = queue.shift();
-    if (clipId && (VOICE_CLIPS.has(clipId) || queue)) {
-      const a = new Audio(`voice/${clipId}.mp3`);
+    if (!voiceOn) return;
+    const queue = [].concat(clips || []).filter(id => VOICE_CLIPS.has(id));
+    const next = () => {
+      const id = queue.shift();
+      if (!id) return;
+      const svg = document.querySelector(".tour .chopon") || document.querySelector("#botFab .chopon");
+      const a = new Audio(`voice/${id}.mp3`);
       clipPlayer = a;
-      const done = () => { svg?.classList.remove("talk"); if (clipPlayer === a) clipPlayer = null; };
-      a.onended = () => { done(); if (queue && queue.length && clipPlayer === null) speak(text, onEnd, queue); else onEnd?.(); };
-      // Yozuv yuklanmasa yoki brauzer ruxsat bermasa, telefon ovoziga o‘tamiz.
-      a.onerror = () => { done(); speakTts(text, onEnd); };
+      // To‘xtatilgan yozuv clipPlayer’dan chiqib ketadi, shuning uchun u keyingisini boshlamaydi.
+      const done = () => {
+        if (clipPlayer !== a) return;
+        svg?.classList.remove("talk");
+        clipPlayer = null;
+        next();
+      };
+      a.onended = a.onerror = done;
       svg?.classList.add("talk");
-      a.play().catch(() => { done(); speakTts(text, onEnd); });
-      return;
-    }
-    speakTts(text, onEnd);
-  }
-
-  function speakTts(text, onEnd) {
-    if (!voiceOn || !window.speechSynthesis) { onEnd?.(); return; }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(plain(text));
-    if (pickedVoice) { u.voice = pickedVoice; u.lang = pickedVoice.lang; } else u.lang = "uz-UZ";
-    u.rate = .95; u.pitch = 1.15;
-    const svg = document.querySelector(".tour .chopon") || document.querySelector("#botFab .chopon");
-    svg?.classList.add("talk");
-    u.onend = u.onerror = () => { svg?.classList.remove("talk"); onEnd?.(); };
-    speechSynthesis.speak(u);
+      a.play().catch(done);
+    };
+    next();
   }
   function stopSpeaking() {
     if (clipPlayer) { clipPlayer.pause(); clipPlayer = null; }
-    if (window.speechSynthesis) speechSynthesis.cancel();
     document.querySelectorAll(".chopon.talk").forEach(x => x.classList.remove("talk"));
   }
   function setVoice(on) {
@@ -4914,7 +4891,7 @@
     botMsgs().append(typing); botScroll();
     return new Promise(res => setTimeout(() => {
       typing.replaceWith(el("div", { class: "msg-row" }, chopon("head"), el("div", { class: "msg bot" }, text)));
-      if (!document.getElementById("botPanel").classList.contains("hidden")) speak(text, null, clipId);
+      if (!document.getElementById("botPanel").classList.contains("hidden")) speak(clipId);
       if (acts?.length) botMsgs().append(el("div", { class: "msg-acts" }, ...acts.map(([label, target]) => el("button", { type: "button", onclick: () => botAct(target) }, label))));
       botScroll(); res();
     }, delay));
@@ -4992,7 +4969,7 @@
     setTimeout(hideBotHint, 7000);
   }
 
-  // --- Yangi foydalanuvchi uchun tanishuv: ekran qorayadi, kerakli joy yoritiladi, Cho‘pon chekkada turib tushuntiradi ---
+  // --- Yangi foydalanuvchi uchun tanishuv: ekran qorayadi, kerakli joy yoritiladi, Dehqon chekkada turib tushuntiradi ---
   let tourStep = 0;
   function startTour(again) {
     tourStep = 0;
@@ -5038,7 +5015,7 @@
       const bubble = el("div", { class: "tour-bubble " + side },
         el("div", { class: "tb-head" },
           el("b", {}, st.t),
-          el("button", { type: "button", class: "tb-voice", "data-voice-btn": "", onclick: () => { setVoice(!voiceOn); if (voiceOn) speak(st.t + ". " + st.d, null, `tour-${tourStep + 1}`); } }, voiceOn ? "🔊" : "🔇")),
+          el("button", { type: "button", class: "tb-voice", "data-voice-btn": "", onclick: () => { setVoice(!voiceOn); if (voiceOn) speak(`tour-${tourStep + 1}`); } }, voiceOn ? "🔊" : "🔇")),
         el("p", {}, st.d),
         el("div", { class: "tb-foot" },
           el("span", { class: "tb-count" }, `${tourStep + 1} / ${TOUR.length}`),
@@ -5060,7 +5037,7 @@
 
       const acts = ["wave", "jump", "hoe", "wave", "jump", "wave", "hoe", "wave", "jump"];
       setTimeout(() => choponDo(document.querySelector(".tour .chopon"), acts[tourStep % acts.length]), 200);
-      speak(st.t + ". " + st.d, null, `tour-${tourStep + 1}`);
+      speak(`tour-${tourStep + 1}`);
     });
   }
   window.addEventListener("resize", () => { if (!document.getElementById("tour").classList.contains("hidden")) renderTour(); });

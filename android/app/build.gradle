@@ -19,13 +19,13 @@ if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it)
 
 android {
     namespace "uz.vaxshivor.app"
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "uz.vaxshivor.app"
-        minSdk 21
-        targetSdk 35
-        versionCode 1
+        minSdk 24
+        targetSdk 36
+        versionCode 3
         versionName "1.0.0"
 
         manifestPlaceholders = [
