@@ -1,5 +1,5 @@
 // Vaxshivor ilovasi: internet bo‘lmaganda ham sahifa ochilishi uchun.
-const CACHE = "vaxshivor-v27";
+const CACHE = "vaxshivor-v28";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/sufi-ollohyor.png", "./icons/author.jpg"];
 
 self.addEventListener("install", event => {
@@ -26,7 +26,7 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     fetch(req)
       .then(res => {
-        if (res.ok && (url.origin === location.origin || url.hostname === "cdn.jsdelivr.net")) {
+        if (res.status === 200 && (url.origin === location.origin || url.hostname === "cdn.jsdelivr.net")) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
         }
