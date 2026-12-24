@@ -125,12 +125,58 @@ test("joylashuv: ruxsat yo‘q yoki GPS o‘chiq bo‘lsa, nima qilish aytiladi"
 });
 test("manzil qidirish: Surxondaryodan boshlaydi, topilmasa aytadi", { user: "me" }, async p => {
   const asked = [];
-  await p.route(/nominatim.*search/, r => { const u = r.request().url(); if (/Denov|zzz/.test(u)) asked.push(u); r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: /Denov/.test(u) ? [{ lat: "38.27", lon: "67.89" }] : [] }); });
+  await p.route(/nominatim.*search/, r => { const u = r.request().url(); if (/Denov|zzz/.test(u)) asked.push(u); r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: /Denov/.test(u) ? [{ lat: "38.27", lon: "67.89", name: "Denov", display_name: "Denov, Surxondaryo" }] : [] }); });
   await p.evaluate(() => go("taxi")); await p.waitForSelector(".leaflet-container");
   await p.fill("#toText", "zzz"); await p.waitForFunction(() => /topilmadi/.test(document.getElementById("rideStatus").textContent));
   assert.equal(asked.length, 2); assert.match(asked[0], /bounded=1/);
-  await p.fill("#toText", "Denov"); await p.waitForFunction(() => rideTo?.lat === 38.27);
+  await p.fill("#toText", "Denov"); await p.waitForSelector("#toHints .hint"); assert.equal(await p.evaluate(() => rideTo.lat), null);
+  await p.click("#toHints .hint"); assert.equal(await p.evaluate(() => rideTo.lat), 38.27);
   assert.equal(await p.textContent("#rideStatus"), "");
+});
+// Taksi bo‘limi: soxta manzil va yo‘l xizmatlari, aniq GPS
+const openTaxi = async (p, geo = { gps: [38.4, 67.8, 10], net: [38.4, 67.8, 50] }) => {
+  await p.route(/nominatim/, r => { const u = new URL(r.request().url()); r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: u.pathname === "/reverse" ? { address: { road: "Ko‘cha " + (+u.searchParams.get("lat")).toFixed(3) } } : /Denov/.test(u.href) ? [{ lat: "38.27", lon: "67.89", name: "Denov", display_name: "Denov, Surxondaryo" }] : [] }); });
+  await p.route(/project-osrm/, r => { const [a, b] = r.request().url().match(/driving\/([^?]+)/)[1].split(";").map(x => x.split(",").map(Number)); r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { routes: [{ distance: 20000, duration: 1200, geometry: { coordinates: [a, b] } }] } }); });
+  await fakeGeo(p, geo); await p.evaluate(() => go("taxi"));
+  if (Array.isArray(geo.net)) { await p.waitForFunction(...near(geo.net[0], geo.net[1])); await p.waitForTimeout(700); }
+  else await p.waitForSelector(".leaflet-container");
+};
+const drag = async (p, dx, dy) => {
+  const b = await p.locator("#taxiMap").boundingBox(), x = b.x + b.width / 2, y = b.y + 150;
+  await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, { steps: 6 }); await p.waitForTimeout(250); await p.mouse.up(); await p.waitForTimeout(150);
+};
+const route = p => p.evaluate(() => [rideFrom.lat, rideFrom.lng, rideTo?.lat, rideTo?.lng]);
+test("yo‘nalish: tanlangan ikki nuqta xarita surilsa ham, buyurtma berilsa ham o‘zgarmaydi", { user: "me" }, async p => {
+  await openTaxi(p);
+  await p.click("#toPick"); await drag(p, -90, 60); await drag(p, -60, 20);
+  await p.waitForFunction(() => /^Ko‘cha/.test(document.getElementById("toText").value));
+  await p.click("#pickConfirm"); await p.waitForFunction(() => /so‘m/.test(document.getElementById("rideOrder").textContent));
+  const want = await route(p);
+  assert.ok(Math.abs(want[0] - 38.4) < 1e-4 && Math.abs(want[1] - 67.8) < 1e-4, "jo‘nash joyi GPS nuqtasida qoladi"); assert.ok(Math.abs(want[3] - 67.8) > .001);
+  await drag(p, 120, 80); await p.click(".leaflet-control-zoom-out"); await p.waitForTimeout(400);
+  await p.click("#rideLocate"); await p.waitForTimeout(800); await p.evaluate(() => { taxiMarkers.get("d1").openPopup(); return refreshOnline(); });
+  assert.deepEqual(await route(p), want);
+  await p.click("#rideOrder"); await p.waitForSelector("#rideActive:not(.hidden)"); await drag(p, 70, 40);
+  const o = await p.evaluate(() => __db.taxi_orders[0]);
+  assert.deepEqual([o.from_lat, o.from_lng, o.to_lat, o.to_lng], want); assert.ok(o.price_offer > 0); assert.match(o.to_text, /^Ko‘cha/);
+  await p.evaluate(() => cancelMyOrder()); await p.click("text=Qayta chaqirish"); assert.deepEqual(await route(p), want);
+  assert.ok(await p.isVisible("#rideOrder"));
+});
+test("yo‘nalish: jo‘nash joyi faqat tasdiqlansa o‘zgaradi, «Orqaga» qaytaradi", { user: "me" }, async p => {
+  await openTaxi(p); await p.fill("#toText", "Denov"); await p.click("#toHints .hint");
+  const was = await route(p); assert.deepEqual(was.slice(2), [38.27, 67.89]);
+  await p.click("#rowFrom"); await drag(p, 80, 50); assert.deepEqual(await route(p), was);
+  await p.click("#pickCancel"); assert.deepEqual(await route(p), was);
+  await p.click("#rowFrom"); await drag(p, 80, 50); await p.click("#pickConfirm");
+  const now = await route(p); assert.notEqual(now[0], was[0]); assert.deepEqual(now.slice(2), was.slice(2));
+  await p.click("#toPick"); await drag(p, 40, 0); await p.click("#pickCancel"); assert.deepEqual(await route(p), now);
+});
+test("yo‘nalish: turgan joy noma’lum bo‘lsa, avval tasdiq so‘raladi; ikki marta bosilsa bitta buyurtma", { user: "me" }, async p => {
+  await openTaxi(p, { gps: 1, net: 1 }); await p.fill("#toText", "Denov"); await p.click("#toHints .hint");
+  assert.ok(await p.isVisible("#pickConfirm")); assert.ok(!await p.isVisible("#rideOrder")); assert.match(await p.textContent("#rideStatus"), /turgan joyingizni/);
+  await drag(p, 30, 30); await p.click("#pickConfirm"); await p.waitForFunction(() => /so‘m/.test(document.getElementById("rideOrder").textContent));
+  await p.evaluate(() => { const b = document.getElementById("rideOrder"); b.click(); updateEta(); b.click(); });
+  await p.waitForSelector("#rideActive:not(.hidden)"); assert.equal(await p.evaluate(() => __db.taxi_orders.length), 1);
 });
 test("internet yo‘q: xato va «Qayta yuklash»; soxta e’lon chiqmaydi", { user: "me", offline: true }, async p => {
   await p.waitForSelector("#latestList [role=alert]");

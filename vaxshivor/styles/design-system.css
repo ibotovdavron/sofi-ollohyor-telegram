@@ -274,7 +274,19 @@ html.dark .svc.shop { background: #1c4283; }
 .ride-row:focus-within { box-shadow: inset 0 -2px 0 var(--brand); }
 .ride-row .pick { min-height: 36px; padding-inline: 14px; background: var(--card2) !important; color: var(--text) !important; }
 #rideStatus.ride-note { margin: 10px 0 2px; padding: 10px 12px; border-radius: var(--r-s); background: var(--saffron-soft); color: var(--saffron-ink); font-size: 13.5px; line-height: 1.4; }
+.ride:has(#rideInfo:not(:empty)) .taxi-map { height: calc(100dvh - 384px); min-height: 220px; }
 .ride:has(#rideStatus:not(:empty)) .taxi-map { height: calc(100dvh - 430px); min-height: 220px; }
+.ride-row span.pick { font-weight: 600; display: grid; place-items: center; border-radius: 99px; font-size: 13px; }
+.ride-chip { left: 14px; top: auto; bottom: 30px; transform: none; }
+.ride-back { width: 100%; text-align: center; margin-top: 8px; background: none; color: var(--text-2); }
+.ride-hints:empty { display: none; }
+.ride-hints .quick { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+.ride-hints .quick .chip { flex-shrink: 0; }
+.ride-hints .hint { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; }
+.ride-hints .hint:hover { background: var(--card2); }
+.ride-hints .hint b, .ride-hints .hint small { display: block; }
+.ride-hints .hint small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+.ride-hints .hint .grow { flex: 1; min-width: 0; }
 .opt { background: var(--card2) !important; }
 .stepper { gap: 6px !important; }
 .stepper button { width: 36px !important; height: 36px !important; min-height: 0; font-size: 18px !important; background: var(--card) !important; box-shadow: none; }

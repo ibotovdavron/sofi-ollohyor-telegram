@@ -294,7 +294,7 @@
             <div class="stem"></div>
             <div class="shadow"></div>
           </div>
-          <div id="rideModeChip" class="ride-chip hidden">Boradigan joyni xaritadan tanlang</div>
+          <div id="rideModeChip" class="ride-chip hidden"></div>
           <button type="button" id="rideLocate" class="ride-fab" aria-label="Mening joylashuvim"><svg class="i"><use href="#i-locate"/></svg></button>
         </div>
 
@@ -304,12 +304,14 @@
             <button type="button" class="ride-row" id="rowFrom">
               <span class="dot from"></span>
               <span class="txt"><small>Qayerdan</small><b id="fromText">Xaritani suring</b></span>
+              <span class="pick" id="fromEdit">O‘zgartirish</span>
             </button>
             <div class="ride-row" id="rowTo">
               <span class="dot to"></span>
-              <span class="txt"><small>Qayerga</small><input id="toText" aria-label="Qayerga" list="taxiPlaces" maxlength="80" placeholder="Qayerga boramiz?" autocomplete="off"></span>
+              <span class="txt"><small>Qayerga</small><input id="toText" aria-label="Qayerga" aria-controls="toHints" maxlength="80" placeholder="Qayerga boramiz?" autocomplete="off"></span>
               <button type="button" class="pick" id="toPick">Xaritadan</button>
             </div>
+            <div id="toHints" class="ride-hints" role="group" aria-label="Topilgan manzillar"></div>
             <p id="rideStatus" class="ride-note" role="status"></p>
             <div id="rideOpts" class="ride-opts">
               <div class="opt">
@@ -323,7 +325,8 @@
               <input id="ridePhone" aria-label="Telefon raqamingiz" type="tel" maxlength="20" placeholder="Telefon raqamingiz" autocomplete="tel">
             </div>
             <div class="ride-info" id="rideInfo"></div>
-            <button type="button" id="toConfirm" class="ride-cta hidden"><svg class="i ii" aria-hidden="true"><use href="#i-check"/></svg> Shu manzilni tanlash</button>
+            <button type="button" id="pickConfirm" class="ride-cta hidden"></button>
+            <button type="button" id="pickCancel" class="ride-back hidden">Orqaga</button>
             <button type="button" id="rideOrder" class="ride-cta">Taksi chaqirish</button>
           </div>
           <div id="rideActive" class="hidden"></div>
@@ -1593,18 +1596,13 @@
       interactive: false, keyboard: false, alt: "Vaxshivor qishlog‘i"
     }).addTo(taxiMap).bindTooltip("Vaxshivor", { permanent: true, direction: "bottom", offset: [0, 14], className: "village-label" });
     // Foydalanuvchi xaritani hali surmagan bo‘lsa, qishloqqa qaratamiz.
-    if (!rideUserMoved && !myOrder) taxiMap.setView(pos, 14, { animate: false });
+    if (!myOrder && rideMode === "from" && rideFromSrc === "guess") movePin({ lat: pos[0], lng: pos[1] }, 14, "guess");
   }
 
-  function fitTaxiMap(points) {
-    const all = villagePos ? [...points, villagePos] : points;
-    if (all.length) taxiMap.fitBounds(L.latLngBounds(all).pad(0.25), { maxZoom: 14, animate: false });
-  }
   let taxiMap = null;
   let taxiMarkers = new Map();
   let taxiPoll = null;
   let leafletLoading = null;
-  let taxiFitted = false;
 
   function loadLeaflet() {
     if (window.L) return Promise.resolve(true);
@@ -1717,7 +1715,7 @@
         let marker = taxiMarkers.get(d.user_id);
         if (marker) marker.setLatLng([d.lat, d.lng]).setPopupContent(popup);
         else {
-          marker = L.marker([d.lat, d.lng], { icon: pinIcon(mine), alt: `Taksi: ${d.driver_name}`, title: d.driver_name }).addTo(taxiMap).bindPopup(popup);
+          marker = L.marker([d.lat, d.lng], { icon: pinIcon(mine), alt: `Taksi: ${d.driver_name}`, title: d.driver_name }).addTo(taxiMap).bindPopup(popup, { autoPan: false });
           taxiMarkers.set(d.user_id, marker);
         }
       });
@@ -1750,7 +1748,7 @@
             type: "button",
             onclick: () => {
               document.getElementById("taxiMap").scrollIntoView({ behavior: "smooth", block: "center" });
-              taxiMap.setView([d.lat, d.lng], 15);
+              lookAt(() => taxiMap.setView([d.lat, d.lng], 15));
               taxiMarkers.get(d.user_id)?.openPopup();
             }
           }, "📍 Xaritada")));
@@ -1819,7 +1817,6 @@
     if (!navigator.geolocation) { status.textContent = "Bu qurilmada joylashuvni aniqlab bo‘lmaydi."; return; }
 
     sharing = true;
-    taxiFitted = false;
     status.textContent = "Joylashuv aniqlanmoqda... Ruxsat so‘ralsa, «Ruxsat berish»ni bosing.";
     renderDriverPanel();
 
@@ -1869,9 +1866,8 @@
   // ---------- Taksi chaqirish (yo‘lovchi) ----------
   let onlineDrivers = [];
   let taxiDbReady = false;
-  let rideUserMoved = false;
   let rideReady = false;
-  let rideMode = "from";                    // xaritadagi belgi nimani tanlayapti: from | to
+  let rideMode = "from";                    // from | to | view (izohi «Yo‘nalish tanlash» bo‘limida)
   let rideFrom = null;                      // { lat, lng, text }
   let rideTo = null;                        // { lat, lng, text } — lat/lng bo‘lmasligi mumkin
   let rideSeats = 1;
@@ -1921,7 +1917,7 @@
     if (routeCache.has(key)) return routeCache.get(key);
     let route = null;
     try {
-      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`);
+      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`, { signal: AbortSignal.timeout?.(8000) });
       if (res.ok) {
         const r = (await res.json()).routes?.[0];
         if (r) route = { km: r.distance / 1000, min: r.duration / 60, line: r.geometry.coordinates.map(c => [c[1], c[0]]), approx: false };
@@ -1937,7 +1933,6 @@
   }
 
   let rideQuote = null;     // { km, min, price, line, approx }
-  let quoteTimer = null;
   let quoteSeq = 0;
 
   function paintTariff(loading) {
@@ -1952,55 +1947,95 @@
     }
   }
 
-  // Manzillar o‘zgarganda narxni qayta hisoblaymiz.
-  function requestQuote() {
-    clearTimeout(quoteTimer);
+  // Ikkala nuqta tasdiqlangach, yo‘l va narx bir marta hisoblanadi.
+  let quoteLoading = false;
+  async function requestQuote() {
     const seq = ++quoteSeq;
-    if (!rideFrom || rideTo?.lat == null) { rideQuote = null; paintTariff(false); updateEta(); drawRideMarkers(); return; }
     rideQuote = null;
-    paintTariff(true);
-    updateEta();
-    const from = { ...rideFrom }, to = { ...rideTo };
-    quoteTimer = setTimeout(async () => {
-      const route = await fetchRoute(from, to);
-      if (seq !== quoteSeq) return;
-      rideQuote = { ...route, price: calcPrice(route.km, route.min) };
-      paintTariff(false);
-      updateEta();
-      drawRideMarkers();
-    }, 600);
+    quoteLoading = !!rideFrom && rideTo?.lat != null;
+    paintTariff(quoteLoading);
+    paintRide();
+    if (!quoteLoading) return;
+    const route = await fetchRoute({ ...rideFrom }, { ...rideTo });
+    if (seq !== quoteSeq) return;
+    quoteLoading = false;
+    rideQuote = { ...route, price: calcPrice(route.km, route.min) };
+    paintTariff(false);
+    paintRide();
+    if (rideMode === "view" && !myOrder) fitRide();
   }
 
-  // Qo‘lda yozilgan manzilning xaritadagi o‘rnini topamiz (narx hisoblash uchun).
-  // Avval Surxondaryo ichidan, topilmasa butun O‘zbekistondan qidiriladi.
+  // Yozilgan manzilni qidirish: avval Surxondaryo ichidan, topilmasa butun O‘zbekistondan.
   const SURXON_BOX = "&viewbox=66.4,39.1,68.6,37.1&bounded=1";
+  const searchCache = new Map();
   async function searchPlace(text) {
+    const key = text.toLowerCase();
+    if (searchCache.has(key)) return searchCache.get(key);
+    let found = [];
     for (const area of [SURXON_BOX, ""]) {
       const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=uz&accept-language=uz${area}&q=${encodeURIComponent(text)}`);
       if (!res.ok) throw new Error("search " + res.status);
-      const hits = (await res.json()).map(h => ({ lat: Number(h.lat), lng: Number(h.lon) }));
-      if (hits.length) return hits;
+      found = (await res.json()).map(h => {
+        const parts = String(h.display_name || "").split(",").map(x => x.trim()).filter(Boolean);
+        return { lat: Number(h.lat), lng: Number(h.lon), name: h.name || parts[0] || text, area: parts.slice(1, 4).filter(x => !/^\d+$/.test(x)).join(", ") };
+      }).filter(h => Number.isFinite(h.lat) && Number.isFinite(h.lng));
+      if (found.length) break;
     }
-    return [];
+    searchCache.set(key, found);
+    return found;
   }
 
-  let toGeoTimer = null;
-  function geocodeTypedDestination(text) {
-    clearTimeout(toGeoTimer);
-    toGeoTimer = setTimeout(async () => {
-      const current = () => rideTo && rideTo.text === text && rideTo.lat == null;
-      const status = document.getElementById("rideStatus");
-      let hits;
-      try { hits = await searchPlace(text); }
-      catch (e) { if (current()) status.textContent = "Manzilni qidirib bo‘lmadi. «Xaritadan» tugmasi bilan joyni o‘zingiz ko‘rsating."; return; }
-      if (!current()) return;
-      if (!hits.length) { status.textContent = `«${text}» xaritadan topilmadi. «Xaritadan» tugmasini bosib joyni ko‘rsating yoki shu holda buyurtma bering — haydovchi qo‘ng‘iroq qiladi.`; return; }
-      status.textContent = "";
-      // Bir nechta natija bo‘lsa, yo‘lovchiga eng yaqinini olamiz.
-      const best = rideFrom ? hits.sort((a, b) => kmBetween(rideFrom, a) - kmBetween(rideFrom, b))[0] : hits[0];
-      rideTo = { ...best, text };
-      requestQuote();
-    }, 900);
+  // Topilgan joylar ro‘yxati. Ilova o‘zi tanlamaydi — yo‘lovchi bosganini oladi.
+  const QUICK_PLACES = ["Vaxshivor", "Qarluq", "Denov", "Sho‘rchi", "Termiz"];
+  let hintTimer = null;
+  let hintsFound = 0;
+  const closeHints = () => { clearTimeout(hintTimer); hintsFound = 0; document.getElementById("toHints").replaceChildren(); };
+
+  function showQuickPlaces() {
+    document.getElementById("toHints").replaceChildren(el("div", { class: "quick" },
+      ...QUICK_PLACES.map(name => el("button", { type: "button", class: "chip", onclick: () => {
+        const input = document.getElementById("toText");
+        input.value = name;
+        typeDestination(name, 0);
+      } }, name))));
+  }
+
+  function typeDestination(text, wait = 800) {
+    closeHints();
+    document.getElementById("rideStatus").textContent = "";
+    const typed = text.trim();
+    if (rideMode === "to") { rideDraft = null; rideMode = "view"; }
+    rideTo = typed ? { lat: null, lng: null, text: typed } : null;
+    requestQuote();
+    if (!typed) { showQuickPlaces(); return; }
+    if (typed.length < 3) return;
+    hintTimer = setTimeout(() => findDestination(typed), wait);
+  }
+
+  async function findDestination(text) {
+    const status = document.getElementById("rideStatus"), box = document.getElementById("toHints");
+    const current = () => rideTo?.text === text && rideTo.lat == null && !myOrder;
+    box.replaceChildren(el("p", { class: "time" }, "Qidirilmoqda..."));
+    let hits;
+    try { hits = await searchPlace(text); }
+    catch (e) {
+      if (current()) { closeHints(); status.textContent = "Manzilni qidirib bo‘lmadi. «Xaritadan» tugmasi bilan joyni o‘zingiz ko‘rsating."; }
+      return;
+    }
+    if (!current()) return;
+    if (villagePos && text.toLowerCase() === "vaxshivor") hits = [{ lat: villagePos[0], lng: villagePos[1], name: "Vaxshivor", area: "Qishloq markazi" }];
+    if (!hits.length) {
+      closeHints();
+      status.textContent = `«${text}» xaritadan topilmadi. «Xaritadan» tugmasini bosib joyni ko‘rsating yoki shu holda buyurtma bering — haydovchi qo‘ng‘iroq qiladi.`;
+      return;
+    }
+    hintsFound = hits.length;
+    box.replaceChildren(...hits.map(h => el("button", { type: "button", class: "hint", onclick: () => {
+      closeHints();
+      document.getElementById("toText").blur();
+      setDestination({ lat: h.lat, lng: h.lng, text: h.name });
+    } }, el("span", { class: "grow" }, el("b", {}, h.name), h.area ? el("small", {}, h.area) : null),
+      rideFrom ? el("small", {}, kmLabel(kmBetween(rideFrom, h))) : null)));
   }
 
   async function reverseGeocode(lat, lng) {
@@ -2033,75 +2068,169 @@
     return best;
   }
 
-  function updateEta() {
-    const bubble = document.getElementById("rideEta");
-    const btn = document.getElementById("rideOrder");
-    if (!rideReady) return;
-    const near = rideFrom ? nearestDriver(rideFrom) : null;
-    bubble.textContent = rideMode === "to" ? "Boradigan joy" : near ? `Taksi ~${etaMinutes(near.km)} daq` : "";
+  // ---------- Yo‘nalish tanlash ----------
+  // from — belgi jo‘nash joyini, to — boradigan joyni tanlaydi, view — ikkalasi qotirilgan, xarita erkin suriladi.
+  // Tasdiqlangan nuqta (rideFrom, rideTo) xarita surilishi bilan hech qachon o‘zgarmaydi: belgi ostidagi nuqta
+  // rideDraft’da turadi. Faqat manzil hali tanlanmagan paytda jo‘nash joyi belgi bilan birga yuradi.
+  let rideDraft = null;
+  let rideFromSrc = "guess";   // guess — taxmin, gps — telefon aniqlagan, rough — taxminiy GPS, user — yo‘lovchi belgilagan
+  let ordering = false;
 
-    const info = document.getElementById("rideInfo");
+  const rideLocked = () => !!myOrder;
+  const fromIsLive = () => rideMode === "from" && rideTo?.lat == null;
+  const fromIsSure = () => rideFromSrc === "gps" || rideFromSrc === "user";
+  const pointLabel = p => p ? p.text || "Aniqlanmoqda..." : "";
+
+  function updateEta() {
+    if (!rideReady) return;
+    const btn = document.getElementById("rideOrder"), info = document.getElementById("rideInfo");
+    const point = (rideMode === "from" && rideDraft) || rideFrom;
+    const near = point ? nearestDriver(point) : null;
+    const eta = near ? `~${etaMinutes(near.km)} daq` : "";
+    document.getElementById("rideEta").textContent = rideMode === "to" ? "Boradigan joy" : eta ? `Taksi ${eta}` : "";
     info.replaceChildren();
+    if (rideMode === "view" && eta) info.append(el("span", { class: "tag" }, `🚕 Taksi ${eta} da yetib keladi`));
     if (rideQuote?.approx) info.append(el("span", { class: "tag" }, "Narx taxminiy: yo‘l masofasi aniqlanmadi"));
 
-    if (!db || loadFailed || !taxiDbReady) { btn.disabled = true; btn.textContent = "Buyurtma hozircha mavjud emas"; }
+    btn.disabled = true;
+    if (ordering) btn.textContent = "Yuborilmoqda...";
+    else if (!db || loadFailed || !taxiDbReady) btn.textContent = "Buyurtma hozircha mavjud emas";
     else if (!currentUser) { btn.disabled = false; btn.textContent = "Buyurtma berish uchun kiring"; }
-    else if (!near) { btn.disabled = true; btn.textContent = "Bo‘sh mashinalar yo‘q"; }
+    else if (!near) btn.textContent = "Bo‘sh mashinalar yo‘q";
+    else if (quoteLoading) btn.textContent = "Narx hisoblanmoqda...";
     else { btn.disabled = false; btn.textContent = rideQuote ? `Taksi chaqirish · ${money(rideQuote.price)}` : "Taksi chaqirish"; }
   }
 
-  function setRideMode(mode) {
-    rideMode = mode;
-    document.getElementById("ridePin").classList.toggle("to", mode === "to");
-    document.getElementById("rideModeChip").classList.toggle("hidden", mode !== "to");
-    document.getElementById("toConfirm").classList.toggle("hidden", mode !== "to");
-    document.getElementById("rideStatus").textContent = "";
-    document.getElementById("rideOrder").classList.toggle("hidden", mode === "to");
-    document.getElementById("rowFrom").classList.toggle("active", mode === "from");
-    document.getElementById("rowTo").classList.toggle("active", mode === "to");
+  // Ekrandagi hamma narsa shu yerda, faqat holatdan chiziladi.
+  function paintRide() {
+    if (!rideReady) return;
+    const $ = id => document.getElementById(id);
+    const picking = rideMode !== "view", confirming = picking && !fromIsLive();
+    const pin = $("ridePin");
+    pin.classList.toggle("hidden", rideLocked() || !picking);
+    pin.classList.toggle("to", rideMode === "to");
+    pin.querySelector("use").setAttribute("href", rideMode === "to" ? "#i-flag" : "#i-user");
+    $("rideModeChip").classList.toggle("hidden", rideLocked() || !confirming);
+    $("rideModeChip").textContent = rideMode === "to" ? "Boradigan joyni belgilang" : "Turgan joyingizni belgilang";
+    $("pickConfirm").classList.toggle("hidden", !confirming);
+    setText($("pickConfirm"), rideMode === "to" ? "✅ Shu yerga boraman" : "✅ Shu yerdan ketaman");
+    $("pickCancel").classList.toggle("hidden", !confirming);
+    $("rideOrder").classList.toggle("hidden", confirming);
+    $("rideOpts").classList.toggle("hidden", confirming);
+    $("fromEdit").classList.toggle("hidden", rideMode === "from");
+    $("rowFrom").classList.toggle("active", rideMode === "from");
+    $("rowTo").classList.toggle("active", rideMode === "to");
+    $("fromText").textContent = pointLabel(rideMode === "from" ? rideDraft || rideFrom : rideFrom) || "Xaritani suring";
+    const to = rideMode === "to" ? rideDraft : rideTo;
+    if (to?.lat != null || !to) { if (document.activeElement !== $("toText") || to) $("toText").value = pointLabel(to); }
     updateEta();
+    drawRideMarkers();
   }
 
+  // Nuqta manzili kelganda, nuqta hali kerak bo‘lsa, yozuvi yangilanadi (rejim almashgan bo‘lsa ham).
+  async function nameThePoint(point) {
+    const text = await reverseGeocode(point.lat, point.lng);
+    if (point.text) return;
+    point.text = text;
+    if (point === rideDraft || point === rideFrom || point === rideTo) paintRide();
+  }
+
+  // Belgini nuqtaga olib boradi (xaritani shu nuqtaga suradi).
+  let moveSrc = null;
+  function movePin(point, zoom, src) {
+    moveSrc = src || null;
+    taxiMap.setView([point.lat, point.lng], zoom || taxiMap.getZoom(), { animate: false });
+    moveSrc = null;
+  }
+
+  // Xaritani tanlovga tegmasdan ko‘rsatish (haydovchi, yo‘l va hokazo).
+  function lookAt(move) {
+    if (rideMode !== "view") { rideDraft = null; rideMode = "view"; paintRide(); }
+    move();
+  }
+
+  let orderLine = { id: null, line: null };   // buyurtmaning yo‘l chizig‘i
+  let orderFitted = null;
   function drawRideMarkers() {
     if (!taxiMap) return;
-    toMarker?.remove(); toMarker = null;
-    routeLine?.remove(); routeLine = null;
-    fromMarker?.remove(); fromMarker = null;
+    [toMarker, routeLine, fromMarker].forEach(x => x?.remove());
+    toMarker = routeLine = fromMarker = null;
     const order = myOrder && ORDER_OPEN.includes(myOrder.status) ? myOrder : null;
-    const from = order ? { lat: order.from_lat, lng: order.from_lng } : rideFrom;
-    const to = order ? (order.to_lat != null ? { lat: order.to_lat, lng: order.to_lng } : null) : (rideTo?.lat != null ? rideTo : null);
-    const mk = (cls, emoji) => L.divIcon({ className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<div class="${cls}">${emoji}</div>` });
-    if (order && from) fromMarker = L.marker([from.lat, from.lng], { icon: mk("pick-pin", iconHTML("person-standing")), interactive: false }).addTo(taxiMap);
-    if (to) toMarker = L.marker([to.lat, to.lng], { icon: mk("flag-pin", iconHTML("flag")), interactive: false }).addTo(taxiMap);
-    if (from && to && (order || rideMode === "from")) {
-      // Narx hisoblangan bo‘lsa, haqiqiy yo‘l chizig‘i; aks holda to‘g‘ri punktir chiziq.
-      const line = !order && rideQuote?.line;
-      routeLine = line
-        ? L.polyline(line, { color: "#fde047", weight: 5, opacity: .95 }).addTo(taxiMap)
-        : L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: "#fde047", weight: 4, dashArray: "8 10", opacity: .9 }).addTo(taxiMap);
+    if (myOrder && !order) return;
+    const from = order ? { lat: order.from_lat, lng: order.from_lng } : rideMode === "from" ? null : rideFrom;
+    const to = order ? (order.to_lat != null ? { lat: order.to_lat, lng: order.to_lng } : null) : rideMode === "to" || rideTo?.lat == null ? null : rideTo;
+    const mk = (cls, name) => L.divIcon({ className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<div class="${cls}">${iconHTML(name)}</div>` });
+    if (from) fromMarker = L.marker([from.lat, from.lng], { icon: mk("pick-pin", "person-standing"), interactive: false, keyboard: false, title: "Jo‘nash joyi" }).addTo(taxiMap);
+    if (to) toMarker = L.marker([to.lat, to.lng], { icon: mk("flag-pin", "flag"), interactive: false, keyboard: false, title: "Boradigan joy" }).addTo(taxiMap);
+    if (!from || !to) return;
+    if (order && orderLine.id !== order.id) {
+      orderLine = { id: order.id, line: null };
+      fetchRoute(from, to).then(route => { if (orderLine.id === order.id) { orderLine.line = route.line; if (myOrder?.id === order.id) drawRideMarkers(); } });
     }
+    const line = order ? orderLine.line : rideQuote?.line;
+    const points = line || [[from.lat, from.lng], [to.lat, to.lng]];
+    routeLine = L.layerGroup([
+      L.polyline(points, { color: "#231a05", weight: 8, opacity: .55, dashArray: line ? null : "8 12" }),
+      L.polyline(points, { color: "#f6b82c", weight: 5, opacity: 1, dashArray: line ? null : "8 12" })
+    ]).addTo(taxiMap);
+    if (order?.status === "new" && orderFitted !== order.id) { orderFitted = order.id; showLine(points); }
+  }
+
+  function fitRide() {
+    if (!taxiMap || !rideFrom || rideTo?.lat == null) return;
+    showLine(rideQuote?.line || [[rideFrom.lat, rideFrom.lng], [rideTo.lat, rideTo.lng]]);
+  }
+  function showLine(line) {
+    taxiMap.fitBounds(L.latLngBounds(line), { paddingTopLeft: [40, 64], paddingBottomRight: [56, 48], maxZoom: 16, animate: false });
+  }
+
+  function startPick(mode) {
+    if (!taxiMap || rideLocked()) return;
+    closeHints();
+    document.getElementById("rideStatus").textContent = "";
+    const known = mode === "from" ? rideFrom : rideTo?.lat != null ? rideTo : null;
+    rideMode = mode;
+    rideDraft = known ? { ...known } : null;
+    if (known) {
+      movePin(known, Math.max(taxiMap.getZoom(), 15));
+      if (rideDraft && !rideDraft.text) nameThePoint(rideDraft);
+    } else onRideMoveEnd();
+    paintRide();
+  }
+
+  function setDestination(point) {
+    rideTo = point;
+    rideDraft = null;
+    rideMode = "view";
+    if (!point.text) nameThePoint(point);
+    requestQuote();
+    // Jo‘nash joyi aniq bo‘lmasa, uni yo‘lovchi tasdiqlamaguncha buyurtma berilmaydi.
+    if (!fromIsSure()) askForPickup(); else fitRide();
+  }
+
+  function askForPickup() {
+    startPick("from");
+    document.getElementById("rideStatus").textContent = "Endi turgan joyingizni belgilang: xaritani surib, belgini o‘zingiz turgan joyga qo‘ying.";
   }
 
   function onRideMoveEnd() {
     document.getElementById("ridePin").classList.remove("moving");
-    if (myOrder && ORDER_OPEN.includes(myOrder.status)) return;
-    const c = taxiMap.getCenter();
-    const point = { lat: c.lat, lng: c.lng };
-    const label = document.getElementById(rideMode === "from" ? "fromText" : "toText");
-    const setText = t => { if (rideMode === "from") label.textContent = t; else label.value = t; };
-    if (rideMode === "from") rideFrom = { ...point, text: rideFrom?.text || "" };
-    else rideTo = { ...point, text: "" };
-    setText("Aniqlanmoqda...");
-    requestQuote();
-
+    const dragged = rideDragged;
+    rideDragged = false;
+    if (rideLocked() || rideMode === "view") return;
+    const c = taxiMap.getCenter(), point = { lat: c.lat, lng: c.lng, text: "" };
+    const before = rideDraft || (rideMode === "from" ? rideFrom : null);
+    const shift = before ? kmBetween(before, point) : Infinity;
+    if (fromIsLive()) {
+      if (moveSrc) rideFromSrc = moveSrc;
+      else if (dragged || (fromIsSure() && shift > .05)) rideFromSrc = "user";
+    }
+    if (shift < .005) return;              // xarita o‘lchami o‘zgardi, nuqta esa joyida
+    rideDraft = point;
+    if (fromIsLive()) rideFrom = point;
+    paintRide();
     clearTimeout(geoTimer);
-    const mode = rideMode;
-    geoTimer = setTimeout(async () => {
-      const text = await reverseGeocode(point.lat, point.lng);
-      if (mode !== rideMode) return;
-      if (mode === "from" && rideFrom) { rideFrom.text = text; document.getElementById("fromText").textContent = text; }
-      if (mode === "to" && rideTo) { rideTo.text = text; document.getElementById("toText").value = text; }
-    }, 700);
+    geoTimer = setTimeout(() => nameThePoint(point), 600);
   }
 
   // Telefon joylashuvi: tarmoq (tez, uy ichida ham) va GPS (aniq) birga so‘raladi. Ikkalasi ham topolmasa — xato.
@@ -2125,14 +2254,14 @@
   const LOCATION_DENIED = "Joylashuvga ruxsat berilmagan. Telefon sozlamalari → Ilovalar → Vaxshivor (yoki Chrome) → Ruxsatlar → Joylashuv’ni yoqing. Hozircha xaritani qo‘lda suring.";
   const LOCATION_FAILED = "Joylashuv topilmadi. Telefonda «Joylashuv» (GPS) yoqilganini tekshiring yoki xaritani qo‘lda suring.";
   let locating = false;     // bir vaqtda bitta qidiruv
-  let rideDrags = 0;        // foydalanuvchi xaritani o‘zi surgan bo‘lsa, kechikkan GPS uni qaytarib yubormaydi
+  let rideDragged = false;  // oxirgi siljishni yo‘lovchi qildimi
 
   function locateMe(quiet) {
     if (!taxiMap) return;
     const status = document.getElementById("rideStatus");
     if (!navigator.geolocation) { if (!quiet) toast("Bu qurilmada joylashuvni aniqlab bo‘lmaydi. Xaritani qo‘lda suring."); return; }
-    const fab = document.getElementById("rideLocate"), drags = rideDrags;
-    if (!quiet || locating) status.textContent = "Joylashuvingiz aniqlanmoqda...";
+    const fab = document.getElementById("rideLocate");
+    if (!quiet) { status.textContent = "Joylashuvingiz aniqlanmoqda..."; locateAsked = true; }
     if (locating) return;
     locating = true;
     fab.classList.add("busy");
@@ -2140,60 +2269,77 @@
       pos => {
         locating = false;
         fab.classList.remove("busy");
-        const here = [pos.coords.latitude, pos.coords.longitude], off = Math.round(pos.coords.accuracy || 0);
-        if (meMarker) meMarker.setLatLng(here);
-        else meMarker = L.marker(here, { icon: L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me-dot"></div>' }), interactive: false, keyboard: false, title: "Siz turgan joy" }).addTo(taxiMap);
-        if (myOrder && ORDER_OPEN.includes(myOrder.status)) return;
+        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude, text: "" }, off = Math.round(pos.coords.accuracy || 0);
+        if (meMarker) meMarker.setLatLng([here.lat, here.lng]);
+        else meMarker = L.marker([here.lat, here.lng], { icon: L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="me-dot"></div>' }), interactive: false, keyboard: false, title: "Siz turgan joy" }).addTo(taxiMap);
+        const asked = locateAsked;
+        locateAsked = false;
+        if (rideLocked()) return;
+        const src = off > 300 ? "rough" : "gps", zoom = off > 1500 ? 14 : 16;
         status.textContent = off > 300 ? `Joylashuv taxminiy (±${off >= 1000 ? (off / 1000).toFixed(1) + " km" : off + " m"}). Belgini aniq joyingizga suring.` : "";
-        if (drags !== rideDrags || rideMode !== "from") return;
-        rideUserMoved = true;
-        taxiMap.setView(here, off > 1500 ? 14 : 16);
+        // Yo‘lovchi o‘zi belgilagan joyni GPS o‘zgartirmaydi; faqat tugma bosilganda belgi shu yerga keladi.
+        if (rideMode === "from" && (asked || (fromIsLive() && rideFromSrc !== "user"))) movePin(here, zoom, src);
+        else if (rideMode === "view" && !fromIsSure()) {
+          rideFrom = here; rideFromSrc = src;
+          nameThePoint(here);
+          requestQuote();
+          if (!fromIsSure() && rideTo?.lat != null) askForPickup();
+        } else if (asked) movePin(here, zoom);
       },
       (denied, code) => {
         locating = false;
+        locateAsked = false;
         fab.classList.remove("busy");
-        if (myOrder && ORDER_OPEN.includes(myOrder.status)) return;
+        if (rideLocked()) return;
         status.textContent = denied ? LOCATION_DENIED : `${LOCATION_FAILED} (kod ${code})`;
       }
     );
   }
+  let locateAsked = false;
 
   function setupRide() {
     if (rideReady || !taxiMap) return;
     rideReady = true;
-    document.getElementById("ridePin").classList.remove("hidden");
     taxiMap.on("movestart", () => document.getElementById("ridePin").classList.add("moving"));
-    taxiMap.on("dragstart", () => { rideUserMoved = true; rideDrags++; });
+    taxiMap.on("dragstart", () => { rideDragged = true; });
     taxiMap.on("moveend", onRideMoveEnd);
-    setRideMode("from");
     onRideMoveEnd();
+    paintTariff(false);
+    paintRide();
     // Taksi bo‘limi ochilganda yo‘lovchi turgan joy o‘zi topiladi (ruxsat birinchi marta shu yerda so‘raladi).
     locateMe(true);
   }
 
-  document.getElementById("rideLocate").addEventListener("click", () => {
-    if (rideMode === "to") setRideMode("from");
-    locateMe(false);
+  document.getElementById("rideLocate").addEventListener("click", () => locateMe(false));
+  document.getElementById("rowFrom").addEventListener("click", () => startPick("from"));
+  document.getElementById("toPick").addEventListener("click", () => startPick("to"));
+  document.getElementById("toText").addEventListener("input", event => typeDestination(event.target.value));
+  document.getElementById("toText").addEventListener("focus", event => {
+    if (rideMode === "to") return;
+    if (!event.target.value) showQuickPlaces(); else event.target.select();
   });
-  document.getElementById("rowFrom").addEventListener("click", () => {
-    if (rideMode === "to") { setRideMode("from"); if (rideFrom) taxiMap?.setView([rideFrom.lat, rideFrom.lng], taxiMap.getZoom(), { animate: false }); }
-  });
-  document.getElementById("toPick").addEventListener("click", () => { if (taxiMap) { setRideMode("to"); onRideMoveEnd(); } });
-  document.getElementById("toText").addEventListener("input", event => {
-    // Qo‘lda yozilgan manzil: xaritadagi nuqta bekor qilinadi.
-    const typed = event.target.value.trim();
-    rideTo = typed ? { lat: null, lng: null, text: typed } : null;
-    if (rideMode === "to") setRideMode("from");
-    requestQuote();
-    clearTimeout(toGeoTimer);
+  document.getElementById("pickCancel").addEventListener("click", () => {
+    rideDraft = null;
+    rideMode = "view";
     document.getElementById("rideStatus").textContent = "";
-    if (typed.length >= 3) geocodeTypedDestination(typed);
+    if (rideTo?.lat == null && rideFrom) { rideMode = "from"; movePin(rideFrom); }
+    paintRide();
+    fitRide();
   });
-  document.getElementById("toConfirm").addEventListener("click", () => {
-    if (rideTo && !rideTo.text) rideTo.text = document.getElementById("toText").value;
-    setRideMode("from");
-    if (rideFrom) taxiMap.setView([rideFrom.lat, rideFrom.lng], taxiMap.getZoom(), { animate: false });
-    drawRideMarkers();
+  document.getElementById("pickConfirm").addEventListener("click", () => {
+    const status = document.getElementById("rideStatus"), point = rideDraft;
+    if (!point) return;
+    const other = rideMode === "to" ? rideFrom : rideTo;
+    if (other?.lat != null && kmBetween(point, other) < .05) { status.textContent = "Jo‘nash va boradigan joy bir xil bo‘lib qoldi. Xaritani surib, boshqa joyni tanlang."; return; }
+    status.textContent = "";
+    if (rideMode === "to") { setDestination(point); return; }
+    rideFrom = point;
+    rideFromSrc = "user";
+    rideDraft = null;
+    rideMode = "view";
+    if (!point.text) nameThePoint(point);
+    requestQuote();
+    fitRide();
   });
   const paintSeats = () => { document.getElementById("seatCount").textContent = rideSeats; };
   document.getElementById("seatMinus").addEventListener("click", () => { rideSeats = Math.max(1, rideSeats - 1); paintSeats(); });
@@ -2202,37 +2348,66 @@
   document.getElementById("rideOrder").addEventListener("click", async () => {
     const status = document.getElementById("rideStatus");
     if (!currentUser) { go("account"); return; }
-    const toText = document.getElementById("toText").value.trim();
+    if (ordering || quoteLoading) return;
     const phone = cleanPhone(document.getElementById("ridePhone").value);
-    if (!rideFrom) { status.textContent = "Xaritada turgan joyingizni belgilang."; return; }
-    if (!toText || toText === "Aniqlanmoqda...") { status.textContent = "Qayerga borishingizni yozing yoki xaritadan tanlang."; return; }
+    if (!rideTo?.text && rideTo?.lat == null) { status.textContent = "Qayerga borishingizni yozing yoki «Xaritadan» tugmasi bilan tanlang."; return; }
+    if (rideTo.lat == null && hintsFound) { status.textContent = "Boradigan joyni yuqoridagi ro‘yxatdan tanlang yoki «Xaritadan» tugmasi bilan ko‘rsating."; return; }
+    if (!rideFrom || !fromIsSure()) {
+      if (rideTo.lat != null) { askForPickup(); return; }
+      status.textContent = "Avval xaritani surib, belgini o‘zingiz turgan joyga qo‘ying.";
+      return;
+    }
     if (phone.replace("+", "").length < 9) { status.textContent = "Telefon raqamingizni kiriting — haydovchi sizga qo‘ng‘iroq qiladi."; return; }
 
-    const btn = document.getElementById("rideOrder");
-    btn.disabled = true;
-    status.textContent = "Buyurtma yuborilmoqda...";
-    const price = rideQuote?.price ?? null;
+    // Ekranda ko‘ringan yo‘nalishning aynan o‘zi yuboriladi: nusxa olinadi va belgi qotiriladi.
+    ordering = true;
+    rideDraft = null;
+    rideMode = "view";
+    const from = { ...rideFrom }, to = { ...rideTo }, price = rideQuote?.price ?? null, line = rideQuote?.line || null;
+    status.textContent = "";
+    paintRide();
+    from.text = from.text || await reverseGeocode(from.lat, from.lng);
+    to.text = to.text || await reverseGeocode(to.lat, to.lng);
     const { data, error } = await db.from("taxi_orders").insert({
       passenger_id: currentUser.id,
       passenger_name: (profile?.full_name || userName(currentUser)).slice(0, 80),
       passenger_phone: phone,
-      from_text: (rideFrom.text || "Xaritadagi nuqta").slice(0, 160),
-      from_lat: rideFrom.lat, from_lng: rideFrom.lng,
-      to_text: toText.slice(0, 160),
-      to_lat: rideTo?.lat ?? null, to_lng: rideTo?.lng ?? null,
+      from_text: from.text.slice(0, 160),
+      from_lat: from.lat, from_lng: from.lng,
+      to_text: to.text.slice(0, 160),
+      to_lat: to.lat, to_lng: to.lng,
       seats: rideSeats,
       price_offer: price
     }).select().single();
-    btn.disabled = false;
+    ordering = false;
     if (error || !data) {
       console.error("Buyurtma xatosi:", error?.message);
-      status.textContent = "Buyurtma yuborilmadi. Birozdan so‘ng qayta urinib ko‘ring.";
+      status.textContent = /juda ko/.test(error?.message || "") ? "Juda ko‘p buyurtma berdingiz. 10 daqiqadan keyin qayta urinib ko‘ring." : "Buyurtma yuborilmadi. Birozdan so‘ng qayta urinib ko‘ring.";
+      paintRide();
       return;
     }
-    status.textContent = "";
     tg?.HapticFeedback?.notificationOccurred("success");
+    orderLine = { id: data.id, line };
     setMyOrder(data);
   });
+
+  // Buyurtma tugagach: bekor bo‘lgan bo‘lsa yo‘nalish saqlanadi, safar yakunlangan bo‘lsa yangidan boshlanadi.
+  function newRide() {
+    const finished = myOrder?.status === "done";
+    if (!finished && myOrder && (!rideFrom || rideTo?.lat == null)) {
+      rideFrom = { lat: myOrder.from_lat, lng: myOrder.from_lng, text: myOrder.from_text };
+      rideFromSrc = "user";
+      rideTo = { lat: myOrder.to_lat, lng: myOrder.to_lng, text: myOrder.to_text };
+    }
+    setMyOrder(null);
+    rideDraft = null;
+    if (finished) { rideTo = null; rideFromSrc = "guess"; }
+    rideMode = rideTo?.lat != null ? "view" : "from";
+    document.getElementById("rideStatus").textContent = "";
+    if (rideMode === "from" && rideFrom && taxiMap) movePin(rideFrom);
+    requestQuote();
+    if (finished) locateMe(true);
+  }
 
   function setMyOrder(order) {
     const before = myOrder?.status;
@@ -2302,7 +2477,7 @@
     approachLine = L.polyline(line, { color: "#60a5fa", weight: 6, opacity: .95, dashArray: route.line ? null : "8 10" }).addTo(taxiMap);
     if (approachFittedFor !== orderId) {
       approachFittedFor = orderId;
-      taxiMap.fitBounds(L.latLngBounds([...line, [to.lat, to.lng]]).pad(0.25), { maxZoom: 16, animate: false });
+      lookAt(() => taxiMap.fitBounds(L.latLngBounds([...line, [to.lat, to.lng]]).pad(0.25), { maxZoom: 16, animate: false }));
     }
     trackMyDriver(true);
   }
@@ -2339,20 +2514,18 @@
 
   function renderRide() {
     const form = document.getElementById("rideForm"), box = document.getElementById("rideActive");
-    const pin = document.getElementById("ridePin");
     const o = myOrder;
     form.classList.toggle("hidden", !!o);
     box.classList.toggle("hidden", !o);
-    pin.classList.toggle("hidden", !rideReady || (!!o && ORDER_OPEN.includes(o.status)));
-    drawRideMarkers();
+    paintRide();
     if (!o || o.status !== "accepted") { if (!driverActive) clearApproach(); }
-    if (!o) { updateEta(); return; }
+    if (!o) return;
 
     const route = el("div", { class: "order-route", style: "text-align:left;margin:10px 0" },
       el("span", {}, `🟡 ${o.from_text}`), el("span", { class: "to" }, `🏁 ${o.to_text}`),
       el("span", { class: "cost" }, o.price_offer ? `💰 ${money(o.price_offer)} · ${o.seats} kishi` : `💰 Narxi kelishiladi · ${o.seats} kishi`));
     const cancelBtn = el("button", { type: "button", class: "ride-cta red", onclick: cancelMyOrder }, "Bekor qilish");
-    const again = el("button", { type: "button", class: "ride-cta", onclick: () => { setMyOrder(null); taxiMap?.fire("moveend"); } }, "Yangi buyurtma");
+    const again = el("button", { type: "button", class: "ride-cta", onclick: newRide }, o.status === "done" ? "Yangi buyurtma" : "Qayta chaqirish");
     const driver = () => el("div", { class: "ride-driver" },
       el("div", { class: "thumb", style: "width:54px;height:54px;font-size:26px" }, "🚕"),
       el("div", { class: "grow" },
@@ -2528,11 +2701,12 @@
       el("span", { class: "tag" }, timeAgo(o.created_at)));
     const showOnMap = o => {
       if (!taxiMap) return;
+      lookAt(() => {});
       pickupMarker?.remove();
       pickupMarker = L.marker([o.from_lat, o.from_lng], {
         icon: L.divIcon({ className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: `<div class="pick-pin">${iconHTML("person-standing")}</div>` })
       }).addTo(taxiMap).bindPopup(passengerPopup(o)).openPopup();
-      taxiMap.setView([o.from_lat, o.from_lng], 16, { animate: false });
+      lookAt(() => taxiMap.setView([o.from_lat, o.from_lng], 16, { animate: false }));
       document.getElementById("taxiMap").scrollIntoView({ behavior: "smooth", block: "center" });
     };
 
@@ -3752,7 +3926,7 @@
     { cat: "Hisob", q: "Hisobimni qanday o‘chiraman?", k: ["hisobni ochir", "hisobimni ochir", "akkauntni ochir", "ochirib tashla", "malumotlarimni ochir"],
       a: "«Mening hisobim» sahifasining eng pastida «🗑 Hisobimni o‘chirish» tugmasi bor. Tasdiqlaganingizdan keyin profilingiz, e’lonlaringiz, sharhlaringiz va taksi ma’lumotlaringiz butunlay o‘chiriladi. Buni qaytarib bo‘lmaydi.", acts: [["Mening hisobim", "account"]] },
     { cat: "Taksi", q: "Taksi qanday chaqiriladi?", k: ["taksi chaqir", "taksi qanday", "taksi kerak", "mashina kerak", "taksi"],
-      a: "1. «Taksi» bo‘limini oching.\n2. Xaritani surib, sariq belgini turgan joyingizga qo‘ying (yoki ➤ tugmasini bosing).\n3. «Qayerga» qatoriga manzilni yozing yoki «Xaritadan» tanlang.\n4. Necha kishi ekanini belgilang va «Taksi chaqirish»ni bosing.\nHaydovchi qabul qilgach, uning ismi, mashinasi, raqami va kelayotgan yo‘li ko‘rinadi.", acts: [["🚕 Taksiga o‘tish", "taxi"]] },
+      a: "1. «Taksi» bo‘limini oching.\n2. Xaritani surib, sariq belgini turgan joyingizga qo‘ying (yoki ➤ tugmasini bosing).\n3. «Qayerga» qatoriga manzilni yozib, chiqqan ro‘yxatdan tanlang yoki «Xaritadan»ni bosib, belgini boradigan joyga qo‘ying va «Shu yerga boraman»ni bosing.\n4. Necha kishi ekanini belgilang va «Taksi chaqirish»ni bosing.\nHaydovchi qabul qilgach, uning ismi, mashinasi, raqami va kelayotgan yo‘li ko‘rinadi.", acts: [["🚕 Taksiga o‘tish", "taxi"]] },
     { cat: "Taksi", q: "Taksi narxi qanday hisoblanadi?", k: ["taksi narx", "qancha turadi", "yol haqi", "narx hisob", "necha pul", "tarif"],
       a: "Narx avtomatik hisoblanadi:\nchiqish haqi 5 000 so‘m + har km uchun 2 000 so‘m + har daqiqa uchun 300 so‘m.\nEng kam narx — 10 000 so‘m. Masofa va vaqt haqiqiy yo‘l bo‘yicha olinadi. Narx taxminiy, yakuniy narxni haydovchi bilan kelishasiz.", acts: [["🚕 Taksi", "taxi"]] },
     { cat: "Taksi", q: "Haydovchi bo‘lib qanday ishlayman?", k: ["haydovchi", "shofyor", "taksi bolib", "liniyaga", "buyurtma olish", "taksichi"],
