@@ -1,10 +1,10 @@
-# Robot yordamchi «Vaxshi» — savol va javoblar
+# Robot yordamchi «Cho‘pon» — savol va javoblar
 
 Bu ro‘yxat ilovadagi robot yordamchi javob beradigan barcha savollar. Ular `vaxshivor/index.html` faylidagi `FAQ` ro‘yxatida turadi: matnni o‘sha yerda o‘zgartirsangiz, robotning javobi ham o‘zgaradi.
 
 ## Yangi foydalanuvchiga tanishtiruv (7 qadam)
 
-1. **👋 Assalomu alaykum! Men Vaxshi** — Vaxshivor ilovasining yordamchisiman. Bir daqiqada ilova bilan tanishtirib qo‘yaman.
+1. **👋 Assalomu alaykum! Men Cho‘pon** — Vaxshivor ilovasining yordamchisiman. Bir daqiqada ilova bilan tanishtirib qo‘yaman.
 2. **🚕 Taksi** — Xaritada turgan joyingizni belgilang, borish manzilini yozing — narx oldindan ko‘rinadi. «Taksi chaqirish»ni bosing, haydovchi kelayotganini xaritada kuzatasiz.
 3. **🛍️ Do‘kon** — Qishloq do‘konlaridagi mahsulotlar va narxlar. Yoqqanini yurakcha bilan saqlang, sotuvchiga bir bosishda qo‘ng‘iroq qiling.
 4. **🔧 Ustalar** — Elektrik, santexnik, quruvchi va boshqa ustalar. Baho va sharhlarga qarab tanlang.
@@ -320,6 +320,6 @@ _Kalit so‘zlar:_ rahmat, raxmat, tashakkur, spasibo, ofarin, zor
 
 ### Salom
 
-Va alaykum assalom! Men Vaxshi. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing.
+Va alaykum assalom! Men Cho‘pon. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing.
 
 _Kalit so‘zlar:_ salom, assalom, privet, hayrli, xayrli
