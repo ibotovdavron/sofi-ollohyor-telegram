@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "uz.vaxshivor.app",
+      "sha256_cert_fingerprints": [
+        "PWABUILDER_KALITI_BARMOQ_IZI_SHU_YERGA",
+        "GOOGLE_PLAY_IMZO_KALITI_BARMOQ_IZI_SHU_YERGA"
+      ]
+    }
+  }
+]
