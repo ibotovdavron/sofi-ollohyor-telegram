@@ -273,6 +273,8 @@ html.dark .svc.shop { background: #1c4283; }
 .ride-row input, .opt input { background: none !important; min-height: 36px; padding: 0; box-shadow: none !important; }
 .ride-row:focus-within { box-shadow: inset 0 -2px 0 var(--brand); }
 .ride-row .pick { min-height: 36px; padding-inline: 14px; background: var(--card2) !important; color: var(--text) !important; }
+#rideStatus.ride-note { margin: 10px 0 2px; padding: 10px 12px; border-radius: var(--r-s); background: var(--saffron-soft); color: var(--saffron-ink); font-size: 13.5px; line-height: 1.4; }
+.ride:has(#rideStatus:not(:empty)) .taxi-map { height: calc(100dvh - 430px); min-height: 220px; }
 .opt { background: var(--card2) !important; }
 .stepper { gap: 6px !important; }
 .stepper button { width: 36px !important; height: 36px !important; min-height: 0; font-size: 18px !important; background: var(--card) !important; box-shadow: none; }

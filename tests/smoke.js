@@ -95,6 +95,38 @@ test("yo‘lovchi taksi chaqiradi va bekor qiladi; xato yashirilmaydi", { user: 
   await p.evaluate(() => { window.__offline = false; return cancelMyOrder(); });
   assert.equal(await p.evaluate(() => __db.taxi_orders[0].status), "cancelled");
 });
+// navigator.geolocation o‘rniga: gps/net = [lat, lng, aniqlik] yoki xato kodi
+const fakeGeo = (p, cfg) => p.evaluate(c => {
+  Object.defineProperty(navigator, "geolocation", { configurable: true, value: { clearWatch() {}, watchPosition() { return 1; }, getCurrentPosition(ok, bad, o) {
+    const v = o.enableHighAccuracy ? c.gps : c.net;
+    setTimeout(() => Array.isArray(v) ? ok({ coords: { latitude: v[0], longitude: v[1], accuracy: v[2] } }) : bad({ code: v }), o.enableHighAccuracy ? 600 : 100);
+  } } });
+}, cfg);
+const near = (lat, lng) => [([a, b]) => { if (!taxiMap) return false; const c = taxiMap.getCenter(); return Math.abs(c.lat - a) < .001 && Math.abs(c.lng - b) < .001; }, [lat, lng]];
+test("joylashuv: bo‘lim ochilganda o‘zi topiladi, GPS ishlamasa tarmoq ishlaydi", { user: "me" }, async p => {
+  await fakeGeo(p, { gps: 3, net: [38.4, 67.8, 900] });
+  await p.evaluate(() => go("taxi")); await p.waitForFunction(...near(38.4, 67.8));
+  assert.match(await p.textContent("#rideStatus"), /taxminiy/);
+  await fakeGeo(p, { gps: [38.45, 67.85, 10], net: [38.4, 67.8, 900] });
+  await p.click("#rideLocate"); await p.waitForFunction(...near(38.45, 67.85));
+  await p.waitForFunction(() => document.getElementById("rideStatus").textContent === "");
+});
+test("joylashuv: ruxsat yo‘q yoki GPS o‘chiq bo‘lsa, nima qilish aytiladi", { user: "me" }, async p => {
+  await fakeGeo(p, { gps: 1, net: 1 }); await p.evaluate(() => go("taxi"));
+  await p.waitForFunction(() => /ruxsat berilmagan/.test(document.getElementById("rideStatus").textContent));
+  await fakeGeo(p, { gps: 3, net: 2 }); await p.click("#rideLocate");
+  await p.waitForFunction(() => /GPS/.test(document.querySelector("#toast.show")?.textContent));
+  assert.ok(!await p.evaluate(() => document.getElementById("rideLocate").classList.contains("busy")));
+});
+test("manzil qidirish: Surxondaryodan boshlaydi, topilmasa aytadi", { user: "me" }, async p => {
+  const asked = [];
+  await p.route(/nominatim.*search/, r => { const u = r.request().url(); if (/Denov|zzz/.test(u)) asked.push(u); r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: /Denov/.test(u) ? [{ lat: "38.27", lon: "67.89" }] : [] }); });
+  await p.evaluate(() => go("taxi")); await p.waitForSelector(".leaflet-container");
+  await p.fill("#toText", "zzz"); await p.waitForFunction(() => /topilmadi/.test(document.getElementById("rideStatus").textContent));
+  assert.equal(asked.length, 2); assert.match(asked[0], /bounded=1/);
+  await p.fill("#toText", "Denov"); await p.waitForFunction(() => rideTo?.lat === 38.27);
+  assert.equal(await p.textContent("#rideStatus"), "");
+});
 test("internet yo‘q: xato va «Qayta yuklash»; soxta e’lon chiqmaydi", { user: "me", offline: true }, async p => {
   await p.waitForSelector("#latestList [role=alert]");
   assert.equal(await p.locator("article").count(), 0);
