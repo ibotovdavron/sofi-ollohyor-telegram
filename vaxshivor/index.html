@@ -1066,7 +1066,8 @@
     .bot-head img { width: 44px; height: 44px; border-radius: 50%; }
     .bot-head b { display: block; font-size: 16px; }
     .bot-head small { color: #16a34a; font-size: 12px; font-weight: 600; }
-    .bot-head .x { margin-left: auto; width: 38px; height: 38px; padding: 0; border-radius: 50%; text-align: center; font-size: 18px; }
+    .bot-head .x[data-voice-btn] { margin-left: auto; }
+    .bot-head .x { width: 38px; height: 38px; padding: 0; border-radius: 50%; text-align: center; font-size: 18px; }
     .bot-msgs { flex: 1; overflow-y: auto; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 8px; }
     .msg { max-width: 86%; padding: 10px 13px; border-radius: 18px; font-size: 15px; line-height: 1.45; white-space: pre-line; animation: botPop .25s ease both; overflow-wrap: anywhere; }
     .msg.bot { align-self: flex-start; background: #fff; color: var(--text); border-bottom-left-radius: 6px; box-shadow: var(--shadow); }
@@ -1169,6 +1170,44 @@
     .bot-head .cp-avatar { width: 44px; height: 44px; }
     .msg-row .cp-avatar { width: 28px; height: 28px; }
     .tour-card .pic { width: 170px; height: 210px; margin: -120px auto 4px; border-radius: 28px; padding: 14px 18px 0; overflow: visible; background: radial-gradient(circle at 50% 40%, #e0f2fe, #dcfce7 70%); animation: none; }
+
+    /* ---- Yoritilgan tanishtiruv ---- */
+    .tour { background: transparent !important; display: block !important; }
+    .tour.hidden { display: none !important; }
+    body.touring .bot-fab { pointer-events: none; animation: none; }
+    body.touring .bot-hint { display: none; }
+    .spot { position: fixed; z-index: 91; border-radius: 18px; box-shadow: 0 0 0 200vmax rgba(8, 12, 20, .68); transition: all .35s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
+    .spot::after { content: ""; position: absolute; inset: -4px; border-radius: 22px; border: 3px solid #4ade80; animation: spotPulse 1.4s ease-in-out infinite; }
+    .spot.none { left: 50%; top: 50%; width: 0; height: 0; }
+    .spot.none::after { display: none; }
+    @keyframes spotPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(1.03); } }
+    .tour-bubble {
+      position: fixed; z-index: 93; width: calc(100% - 128px); max-width: 420px; padding: 14px 14px 12px; border-radius: 20px;
+      background: #fff; color: var(--text); box-shadow: 0 16px 40px rgba(0,0,0,.35); animation: botPop .3s ease both;
+    }
+    .tour-bubble.left { right: 12px; } .tour-bubble.right { left: 12px; }
+    .tour-bubble.pt-up::before, .tour-bubble.pt-down::before {
+      content: ""; position: absolute; left: var(--ax, 40px); width: 18px; height: 18px; background: #fff; transform: rotate(45deg); border-radius: 3px;
+    }
+    .tour-bubble.pt-up::before { top: -8px; } .tour-bubble.pt-down::before { bottom: -8px; }
+    .tour-bubble.pt-none::before { display: none; }
+    .tb-head { display: flex; align-items: center; gap: 8px; }
+    .tb-head b { font-size: 18px; line-height: 1.25; }
+    .tb-voice { margin-left: auto; width: 36px; height: 36px; padding: 0; border-radius: 50%; text-align: center; font-size: 17px; flex-shrink: 0; }
+    .tour-bubble p { margin: 6px 0 10px; font-size: 15px; line-height: 1.5; color: #374151; }
+    .tb-foot { display: flex; align-items: center; gap: 8px; }
+    .tb-count { font-size: 13px; color: var(--muted); margin-right: auto; }
+    .tb-foot button { padding: 10px 14px; border-radius: 14px; font-size: 15px; }
+    .tb-foot .go { background: #16a34a; color: #fff; }
+    .tour-robot { position: fixed; z-index: 94; width: 100px; height: 150px; transition: top .35s cubic-bezier(.16, 1, .3, 1); filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+    .tour-robot > span { display: block; width: 100%; height: 100%; }
+    .tour-robot.left { left: 4px; } .tour-robot.right { right: 4px; }
+    .tour-robot.right .chopon { transform: scaleX(-1); }
+    .tour-skip { position: fixed !important; z-index: 96; }
+    /* gapirayotganda og‘iz harakatlanadi */
+    .chopon .cp-mouth { transform-box: view-box; transform-origin: 100px 86px; }
+    .chopon.talk .cp-mouth { animation: cpTalk .28s ease-in-out infinite alternate; }
+    @keyframes cpTalk { from { transform: scaleY(.6); } to { transform: scale(1.15, 2.1); } }
   </style>
 </head>
 
@@ -1736,7 +1775,8 @@
     <div class="bot-head">
       <span class="cp-avatar" data-chopon="head"></span>
       <div><b>Cho‘pon — yordamchi</b><small>● Onlayn</small></div>
-      <button type="button" class="x" id="botClose" aria-label="Yopish">✕</button>
+      <button type="button" class="x" data-voice-btn onclick="setVoice(!voiceOn)" aria-label="Ovozni o‘chirish">🔊</button>
+      <button type="button" class="x" id="botClose" aria-label="Yopish" style="margin-left:6px">✕</button>
     </div>
     <div class="bot-msgs" id="botMsgs"></div>
     <div class="bot-chips" id="botChips"></div>
@@ -4547,14 +4587,17 @@
     });
   }, 3500);
 
+  // Tanishtiruv qadamlari: "sel" — ekranda belgilanadigan joy (bir nechta bo‘lsa, hammasi birga).
   const TOUR = [
-    { e: "👋", t: "Assalomu alaykum! Men Cho‘pon", d: "Vaxshivor ilovasining yordamchisiman. Bir daqiqada ilova bilan tanishtirib qo‘yaman." },
-    { e: "🚕", t: "Taksi", d: "Xaritada turgan joyingizni belgilang, borish manzilini yozing — narx oldindan ko‘rinadi. «Taksi chaqirish»ni bosing, haydovchi kelayotganini xaritada kuzatasiz.", go: "taxi" },
-    { e: "🛍️", t: "Do‘kon", d: "Qishloq do‘konlaridagi mahsulotlar va narxlar. Yoqqanini yurakcha bilan saqlang, sotuvchiga bir bosishda qo‘ng‘iroq qiling.", go: "shop" },
-    { e: "🔧", t: "Ustalar", d: "Elektrik, santexnik, quruvchi va boshqa ustalar. Baho va sharhlarga qarab tanlang.", go: "master" },
-    { e: "📰", t: "E’lonlar va Ish", d: "Sotaman, olaman, ijara, chorva, qishloq xabarlari hamda bo‘sh ish o‘rinlari — yangiliklar kabi bir joyda.", go: "ad" },
-    { e: "➕", t: "E’lon berish — bepul", d: "Pastdagi «E’lon berish» tugmasini bosing, rasm qo‘shing va yuboring. Administrator tekshirgach, e’loningiz chiqadi.", go: "add" },
-    { e: "🤖", t: "Savolingiz bo‘lsa — men shu yerdaman", d: "Chap pastdagi menga bosing: savollaringizga javob beraman va kerakli bo‘limga olib boraman." }
+    { t: "Assalomu alaykum! Men Cho‘pon", d: "Vaxshivor ilovasining yordamchisiman. Hozir sizga ilovaning har bir qismini ko‘rsatib, tushuntirib beraman." },
+    { sel: [".home-search"], t: "Qidiruv", d: "Bu yerga nima kerakligini yozing: mahsulot, usta, taksi yoki ish. Ilova hamma bo‘limlardan qidirib beradi." },
+    { sel: [".svc.taxi"], t: "Taksi", d: "Taksi chaqirish uchun shu tugmani bosing. Xaritada turgan joyingizni, keyin boradigan joyingizni tanlaysiz. Narx oldindan ko‘rinadi, haydovchi kelayotganini xaritada kuzatasiz." },
+    { sel: [".svc.shop"], t: "Do‘kon", d: "Bu yerda qishloq do‘konlaridagi mahsulotlar va narxlar. Yoqqanini yurakcha bilan saqlang, sotuvchiga bir bosishda qo‘ng‘iroq qiling." },
+    { sel: [".svc-grid .svc:nth-child(3)", ".svc-grid .svc:nth-child(4)", ".svc-grid .svc:nth-child(5)", ".svc-grid .svc:nth-child(6)"], t: "Ustalar, E’lonlar, Ish, Qishloq", d: "Ustalar — elektrik, santexnik va boshqa ustalar. E’lonlar — qishloq yangiliklari, sotish va ijara. Ish — bo‘sh ish o‘rinlari. Qishloq — Vaxshivor tarixi." },
+    { sel: [".add-big"], t: "E’lon berish", d: "O‘z e’loningizni bepul joylash uchun shu tugmani bosing. Rasm qo‘shing va yuboring. Administrator tekshirgach, e’loningiz hammaga ko‘rinadi." },
+    { sel: ["#accountBtn"], t: "Mening hisobim", d: "Bu yerda Google orqali kirasiz. Profilingiz, e’lonlaringiz va sozlamalar shu yerda." },
+    { sel: [".tabbar"], t: "Pastki menyu", d: "Istalgan bo‘limga tez o‘tish uchun pastdagi menyudan foydalaning: Bosh sahifa, Do‘kon, Usta, Taksi, E’lon va Ish." },
+    { sel: ["#botFab"], t: "Men doim shu yerdaman", d: "Savolingiz bo‘lsa, menga bosing. Savollaringizga javob beraman va kerakli joyga olib boraman. Omad!" }
   ];
 
   // Savol-javoblar. "k" — savoldagi kalit so‘zlar (apostrofsiz, kichik harfda).
@@ -4629,6 +4672,46 @@
       a: "Va alaykum assalom! Men Cho‘pon. Qanday yordam bera olaman? Pastdagi savollardan birini tanlang yoki o‘zingiz yozing." }
   ];
 
+  // ---------- Ovoz: Cho‘pon gapiradi ----------
+  // Telefonning o‘zidagi matnni ovozga aylantirish ishlatiladi. O‘zbekcha ovoz bo‘lmasa, unga yaqin ovoz (turkcha) tanlanadi.
+  let voiceOn = true;
+  try { voiceOn = localStorage.getItem("botVoice") !== "off"; } catch (e) {}
+  let pickedVoice = null;
+  function pickVoice() {
+    const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    for (const lang of ["uz", "tr", "az", "kk"]) {
+      const v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith(lang));
+      if (v) return v;
+    }
+    return null;
+  }
+  if (window.speechSynthesis) {
+    pickedVoice = pickVoice();
+    speechSynthesis.onvoiceschanged = () => { pickedVoice = pickVoice(); };
+  }
+  const plain = t => String(t).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/[«»]/g, "").replace(/\s+/g, " ").trim();
+  function speak(text, onEnd) {
+    if (!voiceOn || !window.speechSynthesis) { onEnd?.(); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(plain(text));
+    if (pickedVoice) { u.voice = pickedVoice; u.lang = pickedVoice.lang; } else u.lang = "uz-UZ";
+    u.rate = .95; u.pitch = 1.15;
+    const svg = document.querySelector(".tour .chopon") || document.querySelector("#botFab .chopon");
+    svg?.classList.add("talk");
+    u.onend = u.onerror = () => { svg?.classList.remove("talk"); onEnd?.(); };
+    speechSynthesis.speak(u);
+  }
+  function stopSpeaking() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    document.querySelectorAll(".chopon.talk").forEach(x => x.classList.remove("talk"));
+  }
+  function setVoice(on) {
+    voiceOn = on;
+    try { localStorage.setItem("botVoice", on ? "on" : "off"); } catch (e) {}
+    if (!on) stopSpeaking();
+    document.querySelectorAll("[data-voice-btn]").forEach(b => { b.textContent = on ? "🔊" : "🔇"; b.setAttribute("aria-label", on ? "Ovozni o‘chirish" : "Ovozni yoqish"); });
+  }
+
   const QUICK = ["Taksi qanday chaqiriladi?", "Mahsulotni qanday sotaman?", "E’lonim nega chiqmayapti?", "Qanday ro‘yxatdan o‘taman?", "Taksi narxi qanday hisoblanadi?", "Ustani qanday topaman?", "Shikoyat qanday qilaman?"];
 
   const botNorm = t => String(t).toLowerCase().replace(/[‘’'`ʻʼ]/g, "").replace(/[^a-z0-9а-яёўқғҳ ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -4660,6 +4743,7 @@
     botMsgs().append(typing); botScroll();
     return new Promise(res => setTimeout(() => {
       typing.replaceWith(el("div", { class: "msg-row" }, chopon("head"), el("div", { class: "msg bot" }, text)));
+      if (!document.getElementById("botPanel").classList.contains("hidden")) speak(text);
       if (acts?.length) botMsgs().append(el("div", { class: "msg-acts" }, ...acts.map(([label, target]) => el("button", { type: "button", onclick: () => botAct(target) }, label))));
       botScroll(); res();
     }, delay));
@@ -4700,6 +4784,7 @@
     setTimeout(() => document.getElementById("botText").focus({ preventScroll: true }), 350);
   }
   function closeBot() {
+    stopSpeaking();
     document.getElementById("botPanel").classList.add("hidden");
     document.body.classList.remove("no-scroll");
   }
@@ -4736,37 +4821,78 @@
     setTimeout(hideBotHint, 7000);
   }
 
-  // --- Yangi foydalanuvchi uchun tanishuv ---
+  // --- Yangi foydalanuvchi uchun tanishuv: ekran qorayadi, kerakli joy yoritiladi, Cho‘pon chekkada turib tushuntiradi ---
   let tourStep = 0;
   function startTour(again) {
     tourStep = 0;
-    renderTour();
+    if ((location.hash.slice(1) || "home") !== "home") go("home");
     document.getElementById("tour").classList.remove("hidden");
+    document.body.classList.add("no-scroll", "touring");
+    setTimeout(renderTour, 120);
     if (!again) try { localStorage.setItem("tourDone", "1"); } catch (e) {}
   }
   function endTour() {
+    stopSpeaking();
     document.getElementById("tour").classList.add("hidden");
+    document.body.classList.remove("no-scroll", "touring");
     try { localStorage.setItem("tourDone", "1"); } catch (e) {}
     showBotHint("Savolingiz bo‘lsa, menga bosing 🙂");
   }
+
+  function tourRect(sels) {
+    const rs = (sels || []).map(q => document.querySelector(q)).filter(Boolean).map(n => n.getBoundingClientRect()).filter(r => r.width && r.height);
+    if (!rs.length) return null;
+    const pad = 6;
+    const l = Math.min(...rs.map(r => r.left)) - pad, t = Math.min(...rs.map(r => r.top)) - pad;
+    const r = Math.max(...rs.map(r => r.right)) + pad, b = Math.max(...rs.map(r => r.bottom)) + pad;
+    return { left: Math.max(4, l), top: Math.max(4, t), width: Math.min(innerWidth - 8, r) - Math.max(4, l), height: b - t };
+  }
+
   function renderTour() {
     const st = TOUR[tourStep], last = tourStep === TOUR.length - 1;
-    document.getElementById("tour").replaceChildren(
-      el("button", { type: "button", class: "tour-skip", onclick: endTour }, "O‘tkazib yuborish ✕"),
-      el("div", { class: "tour-card" },
-      el("div", { class: "pic" }, chopon("full")),
-      el("div", { class: "emo" }, st.e),
-      el("h3", {}, st.t),
-      el("p", {}, st.d),
-      el("div", { class: "tour-dots" }, ...TOUR.map((_, i) => el("i", { class: i === tourStep ? "on" : "" }))),
-      el("div", { class: "tour-btns" },
-        tourStep > 0 ? el("button", { type: "button", onclick: () => { tourStep--; renderTour(); } }, "← Orqaga") : null,
-        st.go ? el("button", { type: "button", onclick: () => { endTour(); go(st.go); } }, "Ko‘rish") : null,
-        el("button", { type: "button", class: "go", onclick: () => { if (last) endTour(); else { tourStep++; renderTour(); } } }, last ? "Boshladik! ✓" : "Keyingi →"))));
-    // Har qadamda robot bitta harakat qiladi.
-    const acts = ["wave", "jump", "hoe", "wave", "jump", "hoe", "wave"];
-    setTimeout(() => choponDo(document.querySelector(".tour .chopon"), acts[tourStep % acts.length]), 250);
+    const box = document.getElementById("tour");
+    const first = st.sel && document.querySelector(st.sel[0]);
+    if (first && !st.sel.some(q => q === ".tabbar" || q === "#botFab")) first.scrollIntoView({ block: "center", behavior: "instant" });
+
+    requestAnimationFrame(() => {
+      const r = tourRect(st.sel);
+      const W = innerWidth, H = innerHeight;
+      const spot = el("div", { class: "spot" + (r ? "" : " none") });
+      if (r) Object.assign(spot.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+
+      // Robot belgilangan joyning qarama-qarshi chekkasida turadi.
+      const cx = r ? r.left + r.width / 2 : W / 2;
+      const side = cx > W / 2 ? "left" : "right";
+      const below = !r || r.top + r.height / 2 < H * .5;
+      const bubble = el("div", { class: "tour-bubble " + side },
+        el("div", { class: "tb-head" },
+          el("b", {}, st.t),
+          el("button", { type: "button", class: "tb-voice", "data-voice-btn": "", onclick: () => { setVoice(!voiceOn); if (voiceOn) speak(st.t + ". " + st.d); } }, voiceOn ? "🔊" : "🔇")),
+        el("p", {}, st.d),
+        el("div", { class: "tb-foot" },
+          el("span", { class: "tb-count" }, `${tourStep + 1} / ${TOUR.length}`),
+          tourStep > 0 ? el("button", { type: "button", onclick: () => { tourStep--; renderTour(); } }, "←") : null,
+          el("button", { type: "button", class: "go", onclick: () => { if (last) endTour(); else { tourStep++; renderTour(); } } }, last ? "Tushunarli ✓" : "Keyingi →")));
+      const robot = el("div", { class: "tour-robot " + side }, chopon("full"));
+
+      box.replaceChildren(spot, el("button", { type: "button", class: "tour-skip", onclick: endTour }, "O‘tkazib yuborish ✕"), bubble, robot);
+
+      // Pufakcha va robotni belgilangan joyning ostiga yoki ustiga qo‘yamiz.
+      const bh = bubble.offsetHeight, rh = 150;
+      let top = !r ? H / 2 - bh / 2 : below ? r.top + r.height + 14 : r.top - bh - 14;
+      top = Math.max(60, Math.min(H - bh - 16, top));
+      bubble.style.top = top + "px";
+      robot.style.top = Math.max(50, Math.min(H - rh - 8, top + bh / 2 - rh / 2 + (below ? 10 : -10))) + "px";
+      if (r) bubble.style.setProperty("--ax", Math.max(24, Math.min(W - 120, cx - (side === "right" ? 12 : 98))) + "px");
+      bubble.classList.add(below ? "pt-up" : "pt-down");
+      if (!r) bubble.classList.add("pt-none");
+
+      const acts = ["wave", "jump", "hoe", "wave", "jump", "wave", "hoe", "wave", "jump"];
+      setTimeout(() => choponDo(document.querySelector(".tour .chopon"), acts[tourStep % acts.length]), 200);
+      speak(st.t + ". " + st.d);
+    });
   }
+  window.addEventListener("resize", () => { if (!document.getElementById("tour").classList.contains("hidden")) renderTour(); });
 
   // Kirish animatsiyasi yopilgach: yangi foydalanuvchiga tanishuv, boshqalarga pufakcha.
   const botWatch = setInterval(() => {
