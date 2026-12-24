@@ -1,12 +1,16 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "uz.vaxshivor.app",
       "sha256_cert_fingerprints": [
-        "84:21:A5:04:27:2B:02:BA:9D:F9:3E:A0:78:57:17:F0:B3:C0:8D:AF:6D:15:51:0E:3C:60:36:40:99:74:51:DB",
-        "GOOGLE_PLAY_IMZO_KALITI_BARMOQ_IZI_SHU_YERGA"
+        "C6:9C:23:17:C0:49:35:DD:15:12:B3:02:3C:3F:C1:69:E8:32:06:89:9C:30:60:29:4E:05:3B:D6:43:EC:69:BC",
+        "A3:A1:5F:9E:9D:FC:B3:6B:32:FA:EE:C0:4B:A9:4C:08:4D:8B:7F:A7:6C:41:0F:1B:DD:85:23:A0:BD:CF:9B:A4",
+        "BB:7D:1F:9F:BB:25:07:24:AA:BE:9A:9A:41:EE:44:6F:0B:77:48:6C:75:60:81:CF:59:C7:32:4A:CA:C3:0D:22",
+        "84:21:A5:04:27:2B:02:BA:9D:F9:3E:A0:78:57:17:F0:B3:C0:8D:AF:6D:15:51:0E:3C:60:36:40:99:74:51:DB"
       ]
     }
   }
