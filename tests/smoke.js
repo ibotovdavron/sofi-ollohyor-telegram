@@ -111,11 +111,16 @@ test("joylashuv: bo‘lim ochilganda o‘zi topiladi, GPS ishlamasa tarmoq ishla
   await p.click("#rideLocate"); await p.waitForFunction(...near(38.45, 67.85));
   await p.waitForFunction(() => document.getElementById("rideStatus").textContent === "");
 });
+test("joylashuv: birinchi so‘rovlar javobsiz qolsa, qayta so‘raydi", { user: "me" }, async p => {
+  await fakeGeo(p, { gps: 2, net: 2 }); await p.evaluate(() => { go("taxi"); });
+  await p.waitForTimeout(900); await fakeGeo(p, { gps: 2, net: [38.42, 67.82, 40] });
+  await p.waitForFunction(...near(38.42, 67.82));
+});
 test("joylashuv: ruxsat yo‘q yoki GPS o‘chiq bo‘lsa, nima qilish aytiladi", { user: "me" }, async p => {
   await fakeGeo(p, { gps: 1, net: 1 }); await p.evaluate(() => go("taxi"));
   await p.waitForFunction(() => /ruxsat berilmagan/.test(document.getElementById("rideStatus").textContent));
   await fakeGeo(p, { gps: 3, net: 2 }); await p.click("#rideLocate");
-  await p.waitForFunction(() => /GPS/.test(document.querySelector("#toast.show")?.textContent));
+  await p.waitForFunction(() => /GPS.*kod/.test(document.getElementById("rideStatus").textContent));
   assert.ok(!await p.evaluate(() => document.getElementById("rideLocate").classList.contains("busy")));
 });
 test("manzil qidirish: Surxondaryodan boshlaydi, topilmasa aytadi", { user: "me" }, async p => {
