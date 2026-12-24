@@ -1,6 +1,6 @@
 // Vaxshivor ilovasi: internet bo‘lmaganda ham sahifa ochilishi uchun.
-const CACHE = "vaxshivor-v31";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/sufi-ollohyor.png", "./icons/author.jpg"];
+const CACHE = "vaxshivor-v32";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./privacy.html", "./terms.html", "./styles/app.css", "./styles/design-system.css", "./fonts/onest-latin-wght-normal.woff2", "./icons/icon-192.webp", "./icons/icon-512.webp", "./icons/sufi-ollohyor.png", "./icons/author.jpg", "./vendor/supabase-2.45.4.js", "./vendor/leaflet/leaflet.js", "./vendor/leaflet/leaflet.css"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -26,7 +26,7 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     fetch(req)
       .then(res => {
-        if (res.status === 200 && (url.origin === location.origin || url.hostname === "cdn.jsdelivr.net")) {
+        if (res.status === 200 && url.origin === location.origin) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy));
         }

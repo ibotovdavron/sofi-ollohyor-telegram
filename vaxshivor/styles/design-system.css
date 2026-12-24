@@ -1,0 +1,398 @@
+/* =====================================================================
+   VAXSHIVOR DIZAYN TIZIMI — hujjat: docs/DESIGN.md
+   Ranglar qishloqning o‘zidan: gumbaz firuzasi, koshin ko‘ki, g‘isht, anor va za’faron.
+   Tartib: 1 tokenlar · 2 asos · 3 komponentlar · 4 ekranlar · 5 harakat · 6 katta ekran
+   ===================================================================== */
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url("../fonts/onest-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url("../fonts/onest-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: swap; src: url("../fonts/onest-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+/* ---------- 1. Tokenlar ---------- */
+:root {
+  color-scheme: light;
+  /* yuzalar va matn */
+  --bg: #f3f6f5; --card: #ffffff; --card2: #ecf1f0; --border: #dde5e3; --line: #e8eeec;
+  --text: #0f1e1d; --text-2: #3b4b49; --muted: #566664;
+  /* brend va bo‘lim ranglari: to‘q (matn/ikonka) + yumshoq (fon) */
+  --brand: #0b6b66; --brand-hover: #095853; --brand-soft: #dff0ee; --on-brand: #ffffff;
+  --lapis: #1f4e9e; --lapis-soft: #e4ecf9;
+  --brick: #a3401a; --brick-soft: #fbeae2;
+  --plum: #673a9b; --plum-soft: #f0e9f8;
+  --garnet: #b3123f; --garnet-soft: #fde7ed; --on-garnet: #ffffff;
+  --leaf: #17713a; --leaf-soft: #def3e5; --on-leaf: #ffffff;
+  --saffron: #f6b82c; --saffron-soft: #fdf0cf; --saffron-ink: #7a5200; --on-saffron: #231a05;
+  --focus: #1f6feb;
+  /* eski nomlar shu tokenlarga bog‘langan */
+  --blue: var(--lapis); --green: var(--leaf); --amber: var(--saffron-ink);
+  --uzum: var(--lapis); --yandex: var(--saffron); --news: var(--brand);
+  /* shakl, chuqurlik, harakat */
+  --r-s: 10px; --r-m: 14px; --r-l: 20px; --r-xl: 26px;
+  --shadow: 0 1px 2px rgba(15, 30, 29, .05);
+  --shadow-lift: 0 10px 28px -10px rgba(15, 30, 29, .22);
+  --shadow-float: 0 16px 48px -12px rgba(15, 30, 29, .32);
+  --ease: cubic-bezier(.2, .8, .2, 1); --fast: .16s; --slow: .32s;
+  --girih: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23fff' stroke-width='1.200'%3E%3Cpath d='M22 22h28v28H22zM36 16.2 55.8 36 36 55.8 16.2 36zM36 0v16.200M36 55.800V72M0 36h16.200M55.8 36H72M0 0l22 22M72 0 50 22M0 72l22-22M72 72 50 50'/%3E%3C/svg%3E");
+}
+html.dark {
+  color-scheme: dark;
+  --bg: #0b1413; --card: #12201e; --card2: #1b2b29; --border: #273937; --line: #1f302e;
+  --text: #e9f1ef; --text-2: #c3d0cd; --muted: #97a9a6;
+  --brand: #5cc9c0; --brand-hover: #7bd8d0; --brand-soft: #12322f; --on-brand: #04211f;
+  --lapis: #95b8f5; --lapis-soft: #17263f;
+  --brick: #f2a184; --brick-soft: #37201a;
+  --plum: #c8aaef; --plum-soft: #2a2038;
+  --garnet: #ff94ae; --garnet-soft: #3b1822; --on-garnet: #2b0510;
+  --leaf: #5fd08a; --leaf-soft: #123021; --on-leaf: #04210f;
+  --saffron: #f0b531; --saffron-soft: #33280f; --saffron-ink: #f3c558;
+  --focus: #8dbbff;
+  --shadow: none;
+  --shadow-lift: 0 10px 28px -10px rgba(0, 0, 0, .6);
+  --shadow-float: 0 16px 48px -12px rgba(0, 0, 0, .75);
+}
+
+/* ---------- 2. Asos ---------- */
+body {
+  --accent: var(--brand); --accent2: var(--brand-soft);
+  background: var(--bg) !important; color: var(--text);
+  font-family: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+body.shop-page { --accent: var(--lapis); }
+body.taxi-page { --accent: var(--saffron-ink); }
+h1, h2, h3, h4, b, strong { color: var(--text); }
+h1, h2 { letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
+h3 { letter-spacing: -.01em; font-weight: 650; }
+p { color: var(--muted); text-wrap: pretty; }
+a { color: var(--lapis); }
+label { color: var(--text-2); font-weight: 550; font-size: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px; }
+::selection { background: var(--brand); color: var(--on-brand); }
+
+/* belgilar: matn ichida harf balandligiga moslashadi */
+.i.ii { display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.22em; stroke-width: 1.9; flex-shrink: 0; }
+.i.ii.fill { fill: currentColor; stroke: none; }
+.btn .i.ii, button .i.ii { margin-right: .12em; }
+.btn .i.ii:only-child, button .i.ii:only-child { margin: 0; }
+
+/* ---------- 3. Komponentlar ---------- */
+/* tugma */
+button, .btn {
+  background: var(--card2); color: var(--text); border: 1px solid transparent; border-radius: var(--r-m);
+  font-weight: 600; min-height: 44px; transition: background var(--fast), color var(--fast), border-color var(--fast), transform var(--fast) var(--ease), box-shadow var(--fast);
+}
+button:hover, .btn:hover { filter: none; background: color-mix(in srgb, var(--card2) 86%, var(--text)); }
+button:active, .btn:active { transform: scale(.97); }
+.primary { background: var(--brand) !important; color: var(--on-brand) !important; }
+.primary:hover { background: var(--brand-hover) !important; }
+.success { background: var(--leaf) !important; color: var(--on-leaf) !important; }
+.success:hover { background: color-mix(in srgb, var(--leaf) 88%, #000) !important; }
+.danger { background: var(--garnet-soft) !important; color: var(--garnet) !important; }
+.actions .btn, .actions button { min-height: 42px; padding: 9px 14px; }
+.google-btn, .google-btn:hover { background: #fff !important; color: #1f1f1f !important; border: 1px solid #cfd6d4 !important; min-height: 50px; }
+
+/* maydon */
+input, select, textarea { background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--border); border-radius: var(--r-m); min-height: 48px; padding: 12px 14px; transition: border-color var(--fast), box-shadow var(--fast); }
+input[type=checkbox], input[type=radio] { min-height: 0; accent-color: var(--brand); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input:focus, select:focus, textarea:focus { outline: none !important; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+input[type=file]::file-selector-button { font: inherit; font-weight: 600; margin-right: 12px; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--brand-soft); color: var(--brand); }
+
+/* yuza */
+.card, details.acc, .mini-acc { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: var(--r-l); box-shadow: var(--shadow); color: var(--text); }
+.notice { background: var(--card2) !important; color: var(--muted); border-radius: var(--r-m); }
+.notice.demo { background: var(--saffron-soft) !important; border: 1px solid color-mix(in srgb, var(--saffron) 55%, transparent) !important; color: var(--saffron-ink); }
+.tag { background: var(--card2); color: var(--text-2); font-weight: 550; }
+.status-ok { background: var(--leaf-soft) !important; color: var(--leaf) !important; }
+.status-pending { background: var(--saffron-soft) !important; color: var(--saffron-ink) !important; }
+.thumb { background: var(--card2); color: var(--muted); }
+.item .price { color: var(--text); }
+.price, .ncost, .pprice strong, .cost { }
+.time { color: var(--muted); }
+
+/* filtr */
+.chips { gap: 8px; padding: 10px 0; }
+.chip { background: var(--card); border: 1px solid var(--border); color: var(--text-2); font-weight: 600; min-height: 40px; }
+.chip.active, body.shop-page .chip.active { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+/* bo‘lim sarlavhasi */
+.sec-head { margin: 30px 2px 12px; align-items: center; }
+.sec-head h2 { font-size: 20px; }
+.sec-head h2::before { display: none; }
+.sec-head a { color: var(--brand); font-weight: 600; padding: 10px 0; }
+
+/* ikonka plitkasi — bitta shakl hamma joyda */
+.appbar .badge, .story .ico, details.acc summary .ico, .role .ico, .feat .ico, .row-link .ico, .svc .emo, .sos .emo {
+  display: grid; place-items: center; background: var(--c2, var(--brand-soft)) !important; color: var(--c, var(--brand)) !important; border: 0; border-radius: 12px; box-shadow: none !important; animation: none;
+}
+.appbar .badge { --c: var(--accent); --c2: var(--accent2); }
+
+/* sarlavha-tugma */
+.cardlink { all: unset; cursor: pointer; background: none !important; color: inherit !important; font: inherit; border-radius: 4px; }
+.cardlink:active { transform: none; }
+
+/* yuklanish, bo‘sh va xato holatlari */
+.skel { height: 104px; margin: 12px 0; border-radius: var(--r-l); background: linear-gradient(100deg, var(--card2) 40%, color-mix(in srgb, var(--card2) 50%, var(--card)) 50%, var(--card2) 60%) 0 0 / 220% 100%; animation: skel 1.3s linear infinite; }
+.skel.tall { height: 256px; margin: 0; }
+@keyframes skel { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+.empty { padding: 48px 20px; }
+.empty .ico {
+  width: 92px; height: 92px; font-size: 32px; border: 0 !important; border-radius: 0; color: var(--brand) !important; background: var(--brand-soft) !important;
+  clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+}
+.empty h3 { font-size: 19px; }
+.empty .btn, .empty button { margin-top: 14px; padding: 12px 20px; }
+.empty .btn { background: var(--brand) !important; color: var(--on-brand); }
+.grid2 > .empty { grid-column: 1 / -1; }
+
+.toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 120; transform: translate(-50%, 16px); width: max-content; max-width: min(92vw, 420px); padding: 13px 18px; border-radius: var(--r-m); background: var(--text); color: var(--bg); font-size: 15px; font-weight: 600; text-align: center; box-shadow: var(--shadow-float); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--fast), transform var(--slow) var(--ease), visibility var(--fast); }
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.offline-bar { background: var(--saffron-soft); color: var(--saffron-ink); font-weight: 600; }
+
+/* pastdan chiqadigan oyna */
+.sheet-wrap { background: rgba(6, 16, 15, .55) !important; backdrop-filter: blur(3px); }
+.sheet { background: var(--card) !important; border: 0; color: var(--text); border-radius: var(--r-xl) var(--r-xl) 0 0; }
+.sheet-close { background: var(--card) !important; color: var(--text) !important; width: 42px; height: 42px; min-height: 0; display: grid; place-items: center; box-shadow: var(--shadow-lift); }
+.sheet-head { height: 64px; }
+.sheet .actions .success { flex: 1 0 100%; min-height: 52px; font-size: 16px; }
+.sheet-body h3 { font-size: 22px; letter-spacing: -.02em; }
+.sheet .pimg img { background: var(--card2) !important; }
+.sheet .pfav { width: 42px; height: 42px; }
+.rform { background: var(--card2) !important; border-radius: var(--r-m); }
+.review, .reviews, .sheet-head { border-color: var(--line) !important; }
+.star-on, .starpick button.on { color: #d99300 !important; }
+html.dark .star-on, html.dark .starpick button.on { color: var(--saffron) !important; }
+.star-off, .starpick button { color: var(--border) !important; }
+.stars .i, .starpick .i { margin: 0 !important; }
+.starpick button, .starpick button:hover { background: none; padding: 4px; }
+.review .del, .linkish, .skip { color: var(--muted) !important; min-height: 0; }
+.review .del:hover, .linkish:hover, .skip:hover { background: none; }
+.reason { background: var(--card2); }
+.reason.on { background: var(--brick-soft); border-color: var(--brick); color: var(--brick); }
+.photo-preview { display: block; width: 100%; max-height: 260px; object-fit: contain; margin-top: 10px; border-radius: var(--r-m); background: var(--card2); }
+
+/* navigatsiya */
+.appbar { background: color-mix(in srgb, var(--bg) 86%, transparent) !important; border-bottom: 1px solid var(--line) !important; }
+.appbar .round, .theme-btn, .account-btn { background: var(--card) !important; border: 1px solid var(--border) !important; color: var(--text); box-shadow: none !important; }
+.appbar .round, .theme-btn { min-height: 0; }
+.appbar .titles h1 { font-size: 18px; font-weight: 700; }
+.theme-btn { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 18px; flex-shrink: 0; margin-left: auto; display: grid; place-items: center; }
+.theme-btn + .account-btn { margin-left: 8px; }
+.account-btn { min-height: 44px; border-radius: 99px; padding-inline: 14px; }
+body.reg .theme-btn { display: none; }
+.tabbar { background: color-mix(in srgb, var(--card) 94%, transparent) !important; border-top: 1px solid var(--border) !important; box-shadow: none; }
+.tabbar button { color: var(--muted); font-size: 11.5px; min-height: 48px; }
+.tabbar button:hover { background: none; }
+.tabbar button.active { color: var(--brand) !important; font-weight: 700; }
+.tabbar button.active::before { background: var(--brand-soft) !important; }
+.tabbar button::before { width: 52px; height: 30px; border-radius: 99px; }
+.fab.primary { border-radius: 99px; padding: 14px 20px; box-shadow: var(--shadow-lift) !important; }
+
+/* ---------- 4. Ekranlar ---------- */
+/* Bosh sahifa */
+header#bigHeader { margin-bottom: 14px; }
+.logo { box-shadow: none !important; animation: none; border-radius: var(--r-m); }
+#bigHeader h1 { font-size: 21px; margin: 0; }
+.home-top {
+  position: relative; isolation: isolate; overflow: hidden; margin: 0 0 14px; padding: 22px 18px 18px; border-radius: var(--r-xl);
+  background: linear-gradient(150deg, #0c5f5b, #083f4a 70%, #0a3350);
+}
+.home-top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--girih) right -8px top -10px / 72px; opacity: .17; -webkit-mask-image: linear-gradient(250deg, #000 10%, transparent 72%); mask-image: linear-gradient(250deg, #000 10%, transparent 72%); }
+.home-hi { margin: 0 2px 18px; }
+.home-hi .date { color: #b9dcd8; font-size: 14px; font-weight: 500; text-transform: none; }
+.home-hi .date::first-letter { text-transform: uppercase; }
+.home-hi h2 { color: #fff; font-size: clamp(27px, 7.6vw, 36px); line-height: 1.12; letter-spacing: -.03em; margin: 4px 0 0; }
+.home-search { margin: 0; }
+.home-search input { min-height: 54px; border-radius: var(--r-m); border: 0 !important; box-shadow: none; padding-left: 48px; margin: 0; }
+.home-search input:focus { box-shadow: 0 0 0 3px rgba(246, 184, 44, .75); }
+
+.svc-grid { gap: 10px; margin: 0 0 10px; }
+.svc { min-height: 100px; border: 1px solid var(--border); border-radius: var(--r-l); background: var(--card); color: var(--text); font-weight: 600; gap: 9px; box-shadow: var(--shadow); }
+.svc:hover { background: var(--card); }
+.svc .emo { width: 44px; height: 44px; font-size: 21px; }
+.svc.big { min-height: 156px; border: 0; padding: 16px; justify-content: flex-start; }
+.svc.big b { font-size: 22px; letter-spacing: -.025em; color: inherit; }
+.svc.big small { font-size: 13.5px; opacity: 1; }
+.svc.big .art { position: absolute; right: 8px; bottom: 8px; height: 74px; width: auto; transition: transform var(--slow) var(--ease); }
+.svc.taxi { background: var(--saffron); color: var(--on-saffron); }
+.svc.shop { background: #1f4e9e; color: #fff; }
+html.dark .svc.shop { background: #1c4283; }
+.add-big { border: 1px solid var(--border); background: var(--card); color: var(--brand); min-height: 54px; border-radius: var(--r-l); font-weight: 650; box-shadow: var(--shadow); }
+.stories .story { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: var(--r-l); box-shadow: var(--shadow); min-height: 0; }
+.stories .story strong { font-size: 16.5px; }
+.stories .story .more { color: var(--c); }
+.sos a { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: var(--r-l); box-shadow: var(--shadow); padding: 14px 6px; }
+.sos .emo { width: 40px; height: 40px; font-size: 19px; }
+.sos b { color: var(--text) !important; font-size: 19px; }
+.sos small { font-size: 12px; }
+.row-link, .install-card { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: var(--r-l); box-shadow: var(--shadow); color: var(--text); }
+.row-link .ico { font-size: 20px; }
+
+/* Ro‘yxat (e’lon, ish, usta, qatnov) */
+.news-list { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-l); box-shadow: var(--shadow); }
+.news { border-top-color: var(--line); padding: 16px; gap: 14px; cursor: pointer; transition: background var(--fast); }
+.news:active { background: var(--card2); }
+.news .kicker, .sheet-head .kicker { font-size: 12.5px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--k); }
+.news h3 { font-size: 17px; font-weight: 650; letter-spacing: -.012em; margin: 2px 0 4px; }
+.news p { color: var(--text-2); font-size: 14.5px; }
+.news.lead h3 { font-size: 23px; letter-spacing: -.025em; line-height: 1.2; }
+.news .ncost { color: var(--text); font-weight: 700; font-size: 16px; }
+.news .nmeta { font-size: 13px; }
+.news .nmeta .rate { color: var(--saffron-ink); }
+.news .nimg { width: 92px; height: 92px; border-radius: var(--r-m); background: var(--kt); color: var(--k); font-size: 30px; }
+.news.lead .nimg { font-size: 56px; }
+.news .ncall { width: 44px; height: 44px; min-height: 0; background: var(--leaf-soft) !important; color: var(--leaf) !important; }
+
+/* Do‘kon */
+.shop-tools select { background: var(--card); }
+.icon-btn { background: var(--card) !important; border: 1px solid var(--border) !important; color: var(--text-2); }
+.icon-btn.on { color: var(--garnet) !important; border-color: var(--garnet) !important; background: var(--garnet-soft) !important; }
+.pcard { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: var(--r-l) !important; box-shadow: var(--shadow); cursor: pointer; }
+.pimg { background: var(--card2) !important; color: color-mix(in srgb, var(--lapis) 45%, var(--card2)) !important; border-radius: 0; }
+.pbody { padding: 12px !important; }
+.pprice strong { font-size: 18px !important; font-weight: 750; letter-spacing: -.02em; color: var(--text) !important; }
+.pprice .off { background: var(--garnet-soft); color: var(--garnet) !important; font-weight: 700; }
+.pold { color: var(--muted) !important; font-size: 13px; }
+.ptitle { color: var(--text-2) !important; font-weight: 550; }
+.pseller { color: var(--muted) !important; }
+.pbuy { background: var(--brand-soft) !important; color: var(--brand) !important; border-radius: 12px !important; font-weight: 650 !important; min-height: 44px; }
+.pbuy:hover { background: var(--brand) !important; color: var(--on-brand) !important; }
+.pbadge { background: var(--lapis) !important; text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+.pbadge.sale { background: var(--garnet) !important; color: var(--on-garnet); }
+.pbadge.new { background: var(--card) !important; color: var(--text); }
+.pfav { background: color-mix(in srgb, var(--card) 92%, transparent) !important; color: var(--text-2) !important; box-shadow: none; min-height: 0; width: 40px; height: 40px; }
+.pfav.on { color: var(--garnet) !important; }
+.prate b { color: var(--text) !important; }
+
+/* Taksi */
+.ride-sheet { background: var(--card) !important; box-shadow: 0 -8px 28px -10px rgba(6, 16, 15, .28) !important; padding: 6px 14px 12px; }
+.ride-sheet .grab { background: var(--border) !important; }
+.ride-row { border-bottom-color: var(--line) !important; background: none !important; min-height: 48px; color: var(--text); }
+.ride-row .dot { border-color: var(--saffron) !important; }
+.ride-row .dot.to { border-color: var(--brick) !important; }
+.ride-row input, .opt input { background: none !important; min-height: 36px; padding: 0; box-shadow: none !important; }
+.ride-row:focus-within { box-shadow: inset 0 -2px 0 var(--brand); }
+.ride-row .pick { min-height: 36px; padding-inline: 14px; background: var(--card2) !important; color: var(--text) !important; }
+.opt { background: var(--card2) !important; }
+.stepper { gap: 6px !important; }
+.stepper button { width: 36px !important; height: 36px !important; min-height: 0; font-size: 18px !important; background: var(--card) !important; box-shadow: none; }
+.tariff .car { color: var(--saffron-ink); }
+.ride-cta { background: var(--saffron) !important; color: var(--on-saffron) !important; font-weight: 700 !important; min-height: 50px; font-size: 16px; }
+.ride-cta:hover { background: color-mix(in srgb, var(--saffron) 90%, #000) !important; }
+.ride-cta:disabled { background: var(--card2) !important; color: var(--muted) !important; }
+.ride-cta.red { background: var(--garnet-soft) !important; color: var(--garnet) !important; }
+.ride-pin .head { background: var(--saffron) !important; color: var(--on-saffron) !important; border-color: var(--on-saffron) !important; }
+.ride-pin.to .head { background: #a3401a !important; color: #fff !important; }
+.ride-pin .stem { background: var(--on-saffron) !important; }
+.ride-pin .bubble, .ride-chip { background: #0f1e1d !important; color: #fff !important; border: 0; }
+.ride-fab { background: var(--card) !important; color: var(--text) !important; width: 46px; height: 46px; min-height: 0; box-shadow: var(--shadow-lift) !important; }
+.ride-info .tag { background: var(--card2) !important; color: var(--text-2) !important; }
+.ride-state .spinner { border-color: var(--card2) !important; border-top-color: var(--saffron) !important; }
+.ride-state .big { color: var(--brand); }
+.ride-driver { background: var(--card2) !important; border: 0; }
+.ride-driver .thumb, .live-card .thumb { background: var(--saffron-soft); color: var(--saffron-ink); }
+.ride-driver .plate { background: #fff !important; color: #0f1e1d !important; border-color: #0f1e1d; }
+.order-route .i { color: var(--saffron-ink); } .order-route .to { color: var(--brick) !important; } .order-route .to .i { color: inherit; }
+.order-route .cost { color: var(--leaf); }
+.driver-panel { background: var(--saffron-soft) !important; border-color: color-mix(in srgb, var(--saffron) 60%, transparent) !important; }
+.driver-panel.on, .order-card.active { background: var(--leaf-soft) !important; border-color: color-mix(in srgb, var(--leaf) 50%, transparent) !important; }
+.order-card { background: var(--card) !important; border-color: color-mix(in srgb, var(--saffron) 60%, transparent) !important; }
+.order-pop { background: var(--card) !important; border-color: var(--saffron) !important; }
+.order-pop .bell { color: var(--saffron-ink); }
+.order-pop .price { color: var(--text) !important; } .order-pop .bar { background: var(--card2) !important; } .order-pop .bar i { background: var(--saffron) !important; }
+.live-badge { color: var(--leaf) !important; }
+.taxi-map { background: var(--card2) !important; }
+.taxi-map .leaflet-control-layers, .leaflet-popup-content-wrapper, .leaflet-popup-tip, .taxi-map .leaflet-bar a { background: var(--card) !important; color: var(--text) !important; border-color: var(--border) !important; }
+.taxi-map .leaflet-bar a { width: 40px !important; height: 40px !important; line-height: 40px !important; }
+.ride .taxi-map { height: calc(100dvh - 344px); }
+.ride:has(#rideActive:not(.hidden)) .taxi-map { height: calc(100dvh - 452px); min-height: 220px; }
+.leaflet-popup-content a { color: var(--brand); }
+.taxi-pin { background: var(--saffron); color: var(--on-saffron); } .taxi-pin.me { background: #1f4e9e; color: #fff; }
+.taxi-pin .i { margin: 0; } .pick-pin { background: var(--saffron); color: var(--on-saffron); } .flag-pin { background: #a3401a; color: #fff; }
+.village-pin { background: #0b6b66; border-color: #fff; color: #fff; }
+.leaflet-tooltip.village-label { background: #0b6b66; border-color: #0b6b66; color: #fff; }
+
+/* Hisob, anketa, qishloq, ilova */
+.hero, .app-hero, .about-hero { background: var(--card) !important; border: 1px solid var(--border) !important; }
+.about-hero {
+  position: relative; isolation: isolate; overflow: hidden; border: 0 !important; border-radius: var(--r-xl); padding: 28px 18px 18px;
+  background: linear-gradient(150deg, #0c5f5b, #083f4a 70%, #0a3350) !important;
+}
+.about-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--girih) center top / 72px; opacity: .14; animation: none; border-radius: 0; width: auto; height: auto; filter: none; }
+.about-hero .big { background: rgba(255, 255, 255, .14); box-shadow: none; color: #fff; animation: none; }
+.about-hero h2 { color: #fff; font-size: 27px; } .about-hero > p { color: #d4ebe8; }
+.about-hero .fact { background: rgba(255, 255, 255, .1) !important; } .about-hero .fact span { color: #b9dcd8 !important; } .about-hero .fact strong { color: #fff; }
+.fact { background: var(--card2) !important; }
+details.acc .body p { font-size: 16px; line-height: 1.65; color: var(--text-2); }
+.timeline li::before { background: var(--c, var(--brand)); box-shadow: 0 0 0 4px var(--c2, var(--brand-soft)); }
+.role { background: var(--card); border: 1px solid var(--border); min-height: 104px; }
+.role.on { background: var(--c2) !important; border-color: var(--c); }
+.steps span { background: var(--card2) !important; } .steps span.on { background: var(--brand) !important; }
+.other-app { background: var(--card) !important; }
+.ver { background: var(--brand-soft) !important; color: var(--brand) !important; border: 0 !important; }
+.report-btn { color: var(--brick) !important; }
+.danger-zone h3 { color: var(--garnet) !important; }
+.danger-zone { border-color: color-mix(in srgb, var(--garnet) 35%, transparent) !important; }
+footer, footer a { color: var(--muted) !important; }
+footer a { display: inline-block; padding: 10px 4px; }
+
+/* Yordamchi robot va tanishtiruv */
+.bot-sheet { background: var(--bg) !important; }
+.bot-head, .bot-chips, .bot-input, .msg.bot, .bot-hint, .tour-card, .tour-bubble, .tour-bubble::before { background: var(--card) !important; color: var(--text); }
+.bot-head .x, .bot-input button { min-height: 0; display: grid; place-items: center; }
+.bot-head small { color: var(--leaf); }
+.msg.me, .bot-input button { background: var(--brand) !important; color: var(--on-brand) !important; }
+.msg-acts button, .bot-chips button { background: var(--card) !important; border: 1px solid var(--border) !important; color: var(--brand) !important; min-height: 40px; }
+.tour-bubble p, .tour-card p { color: var(--text-2); }
+.tour .go { background: var(--brand) !important; color: var(--on-brand) !important; }
+button.bot-hint { font: inherit; font-size: 14px; font-weight: 600; text-align: left; border: 0; cursor: pointer; box-shadow: var(--shadow-lift); }
+html.dark .bot-fab { background: radial-gradient(circle at 50% 62%, #20393a 0 48%, rgba(32, 57, 58, .75) 62%, rgba(32, 57, 58, 0) 72%) !important; }
+html.dark .cp-avatar { background: linear-gradient(#1e3a5f, #14352a); }
+body.form-page .bot-fab, body.form-page .bot-hint { display: none; }
+
+/* ---------- 5. Harakat: faqat holat va davomiylikni bildiradi ---------- */
+[data-page]:not(.hidden) { animation: pageIn var(--slow) var(--ease) both; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.news, .pcard { animation: none; }
+html.theme-anim body, html.theme-anim body * { transition: background-color .3s ease, color .3s ease, border-color .3s ease !important; }
+@media (hover: hover) {
+  .svc, .pcard, .story, .sos a { transition: transform var(--slow) var(--ease), box-shadow var(--slow) var(--ease), border-color var(--fast); }
+  .svc:hover, .pcard:hover, .stories .story:hover, .sos a:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift) !important; }
+  .svc.big:hover .art { transform: translateX(-6px); }
+  .news:hover { background: color-mix(in srgb, var(--card2) 55%, var(--card)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+  .svc:hover, .pcard:hover, .stories .story:hover, .sos a:hover, .svc.big:hover .art { transform: none; }
+}
+@media (prefers-contrast: more) { :root { --border: #7c8c89; --muted: #3b4b49; } html.dark { --border: #7c8c89; --muted: #c3d0cd; } }
+
+/* ---------- 6. Planshet va kompyuter ---------- */
+@media (min-width: 700px) {
+  main, .appbar-inner { width: min(100% - 48px, 720px); max-width: none; }
+  .home-top { padding: 34px 32px 30px; } .home-hi h2 { font-size: 42px; }
+  .grid2 { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .stories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  .stories .story { width: auto; max-width: none; min-width: 0; }
+  .sheet-wrap { align-items: center; }
+  .sheet { border-radius: var(--r-xl) !important; }
+  .tabbar { left: 50%; right: auto; bottom: 14px; width: min(94vw, 600px); transform: translateX(-50%); border: 1px solid var(--border) !important; border-radius: 22px; box-shadow: var(--shadow-float); }
+  body { padding-bottom: 110px; }
+  .fab { right: 24px; bottom: 100px; } .bot-fab { bottom: 92px; } .bot-hint { bottom: 134px; }
+}
+@media (min-width: 1024px) {
+  main, .appbar-inner { width: min(100% - 64px, 1080px); }
+  #about, #app, #add, #register, #account, #admin { max-width: 720px; margin-inline: auto; }
+  .home-top { padding: 48px 44px 40px; } .home-search { max-width: 560px; }
+  .svc-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .svc { grid-column: span 3; flex-direction: row; justify-content: flex-start; padding: 16px; min-height: 84px; font-size: 16px; gap: 14px; }
+  .svc.big { grid-column: span 6; min-height: 170px; padding: 24px; } .svc.big b { font-size: 28px; } .svc.big .art { height: 124px; right: 22px; bottom: 16px; }
+  .news-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .news-list .news.lead { grid-row: span 3; } .news-list .news:only-child { grid-column: 1 / -1; }
+  .ride { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; margin-inline: 0 !important; }
+  .ride .taxi-map { border-radius: var(--r-l); margin-top: 12px; }
+  .ride-sheet { margin: 12px 0 0 !important; min-width: 0; border: 1px solid var(--border) !important; box-shadow: none !important; } .ride-sheet .grab { display: none; }
+  .chips { flex-wrap: wrap; }
+  .fab { bottom: 28px; } .bot-fab { bottom: 20px; } .bot-hint { bottom: 62px; }
+}
